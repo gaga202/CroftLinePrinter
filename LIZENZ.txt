@@ -1,0 +1,153 @@
+﻿CroftLinePrinter – Lizenzbedingungen
+====================================
+
+Lizenz für den privaten, nicht kommerziellen Gebrauch
+Version 1.0, Stand: 30.11.2026
+
+Urheber und Rechteinhaber: Dennis Gluth, www.gluth.mobi
+Copyright (c) 2026 Dennis Gluth. Alle Rechte vorbehalten.
+
+
+1. Gegenstand
+-------------
+Diese Bedingungen gelten für die Arduino-Bibliothek "CroftLinePrinter"
+einschließlich Quelltext, Beispielen, Dokumentation und der eigenen Schrift
+font3x5, im Folgenden "Software". Für die Schriften font6x11 und font8x16
+gelten zusätzlich die Hinweise in FONTS.txt. Mit der Nutzung der Software
+erkennst du diese Bedingungen an.
+
+Die Software wird unentgeltlich überlassen. Sie bleibt geistiges Eigentum
+des Urhebers; du erhältst lediglich das nachfolgend beschriebene einfache,
+nicht übertragbare Nutzungsrecht.
+
+
+2. Erlaubte Nutzung
+-------------------
+Für private, nicht kommerzielle Zwecke darfst du die Software kostenlos
+- nutzen und in eigene Arduino-Projekte (Sketche, Firmware) einbauen,
+- für deine eigenen Projekte anpassen und verändern,
+- eigene Projekte, die die Software enthalten, kostenlos an andere
+  Privatpersonen weitergeben oder veröffentlichen, wenn die Urheber- und
+  Lizenzhinweise erhalten bleiben und auf diese Lizenz hingewiesen wird.
+
+
+3. Nicht erlaubte Nutzung
+-------------------------
+Ohne vorherige schriftliche Zustimmung des Urhebers ist insbesondere
+nicht erlaubt:
+
+a) jede kommerzielle Nutzung, also die Nutzung durch oder für Unternehmen,
+   Selbstständige, Freiberufler, Händler, Vereine, Behörden, Schulen und
+   sonstige Organisationen sowie jede Nutzung, die direkt oder indirekt
+   der Erzielung von Einnahmen dient, insbesondere der Einbau in Produkte,
+   Geräte oder Firmware, die verkauft, vermietet oder gewerblich
+   eingesetzt werden;
+
+b) der Verkauf der Software oder veränderter Fassungen sowie ihre Weitergabe
+   gegen Entgelt oder als Teil eines kommerziellen Software- oder
+   Hardware-Pakets;
+
+c) die Veröffentlichung veränderter Fassungen der Bibliothek als eigenständige
+   Bibliothek unter eigenem oder diesem Namen sowie das Entfernen oder
+   Verändern von Urheber-, Marken- und Lizenzhinweisen;
+
+d) die Nutzung der Software oder von Teilen davon zur Entwicklung eines
+   konkurrierenden kommerziellen Produkts.
+
+
+4. Weitergabe
+-------------
+Du darfst die unveränderte Bibliothek kostenlos an andere Privatpersonen
+weitergeben, wenn sie vollständig weitergegeben wird, einschließlich
+LIZENZ.txt und FONTS.txt. Das Anbieten in Bibliotheks-Verzeichnissen,
+Paketmanagern oder auf Download-Portalen bedarf der vorherigen schriftlichen
+Zustimmung des Urhebers. Für Links auf www.gluth.mobi ist keine Zustimmung
+nötig.
+
+
+5. Kommerzielle Lizenz
+----------------------
+Für eine kommerzielle Nutzung oder den Einbau in Produkte kann eine
+gesonderte Lizenz vereinbart werden. Anfragen bitte über die
+Kontaktmöglichkeit auf www.gluth.mobi.
+
+
+6. Gesetzliche Rechte
+---------------------
+Zwingende gesetzliche Rechte, insbesondere nach §§ 69d und 69e UrhG,
+bleiben von diesen Bedingungen unberührt.
+
+
+7. Gewährleistung und Haftungsausschluss
+----------------------------------------
+7.1 Keine Gewährleistung
+Die Software wird unentgeltlich und "wie sie ist" überlassen. Der Urheber
+ist bemüht, sie fehlerfrei bereitzustellen, übernimmt aber keine Gewähr
+dafür, dass sie fehlerfrei, ununterbrochen oder mit bestimmten Druckern,
+Mikrocontrollern, Arduino-Core-Versionen oder anderer Software zusammenarbeitet
+oder für einen bestimmten Zweck geeignet ist. Für Sach- und Rechtsmängel
+haftet der Urheber nur, wenn er sie arglistig verschwiegen hat.
+
+7.2 Haftungsausschluss
+Soweit gesetzlich zulässig, ist die Haftung des Urhebers ausgeschlossen,
+insbesondere für
+a) Schäden am Drucker, am Druckkopf oder am Zubehör, etwa durch Überhitzung,
+   erhöhten Verschleiß oder ungeeignete Druckparameter;
+b) Verbrauchsmaterial wie Thermopapier und Etiketten sowie Fehldrucke;
+c) Verlust oder Beschädigung von Daten;
+d) Schäden durch fehlerhafte, unvollständige oder unleserliche Ausdrucke
+   und durch deren Verwendung (z. B. falsche Preise, Daten, Mengen-,
+   Inhalts- oder Warnangaben);
+e) entgangenen Gewinn, Betriebsunterbrechungen, mittelbare Schäden und
+   Folgeschäden;
+f) Schäden durch Nutzung entgegen diesen Bedingungen, durch Veränderung
+   der Software oder durch Einflüsse Dritter (z. B. Funkstörungen,
+   Firmware-Änderungen am Drucker, Updates des Arduino-Cores).
+
+7.3 Grenzen des Haftungsausschlusses
+Die Haftung für Vorsatz und grobe Fahrlässigkeit, für Schäden aus der
+Verletzung des Lebens, des Körpers oder der Gesundheit, für arglistig
+verschwiegene Mängel sowie nach dem Produkthaftungsgesetz bleibt von den
+vorstehenden Regelungen unberührt.
+
+7.4 Verantwortung des Nutzers
+Du bist selbst dafür verantwortlich,
+- jeden Ausdruck vor der Verwendung auf Richtigkeit und Lesbarkeit zu
+  prüfen, besonders bei Preis-, Datums-, Inhalts- und Warnangaben;
+- deine Projekte und Daten regelmäßig zu sichern;
+- Druckparameter mit Bedacht zu wählen, den Drucker bei längeren
+  Druckaufträgen abkühlen zu lassen und die Hinweise des Druckerherstellers
+  zu beachten. Die Software kann Thermodrucker mit Werten (z. B. für die
+  Heizenergie) ansteuern, die von den Einstellungen der Hersteller-App
+  abweichen.
+
+
+8. Datenschutz
+--------------
+Die Software sendet keine Daten an den Urheber oder an Dritte. Die Verbindung
+zum Drucker erfolgt direkt per Bluetooth zwischen Mikrocontroller und Drucker.
+
+
+9. Marken und Unabhängigkeit
+----------------------------
+CroftLinePrinter ist ein privates, unabhängiges Projekt und steht in keiner
+Verbindung zu den Herstellern der unterstützten Drucker oder ihrer Apps.
+Genannte Produkt- und Markennamen gehören ihren jeweiligen Inhabern und
+dienen nur der Beschreibung der Kompatibilität.
+
+
+10. Beendigung
+--------------
+Das Nutzungsrecht endet automatisch, wenn du gegen diese Bedingungen
+verstößt. In diesem Fall musst du die Software und alle Kopien löschen.
+
+
+11. Schlussbestimmungen
+-----------------------
+Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des
+UN-Kaufrechts. Zwingende Verbraucherschutzvorschriften des Staates, in dem
+du deinen gewöhnlichen Aufenthalt hast, bleiben unberührt.
+
+Sollte eine Bestimmung dieser Bedingungen unwirksam sein, bleiben die
+übrigen Bestimmungen wirksam. An die Stelle der unwirksamen Bestimmung
+tritt die gesetzliche Regelung.
