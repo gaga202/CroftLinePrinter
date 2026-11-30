@@ -6,7 +6,7 @@
   Beispiel-Kassenbon. Danach druckt die BOOT-Taste eine Statuszeile.
 
   Hardware: ESP32 / ESP32-S3 / ESP32-C3 (mit BLE), Drucker eingeschaltet.
-  Board-Core: Arduino-ESP32 2.x, 3.x oder 4.x.
+  Board-Core: Arduino-ESP32 3.x oder 4.x.
   Hinweis: Bei "Sketch too big" unter Werkzeuge > Partition Scheme
            "Huge APP (3MB No OTA)" wählen – die BLE-Bibliothek ist groß.
            ESP32-C3 u. a. mit USB direkt am Chip: Werkzeuge > USB CDC On Boot

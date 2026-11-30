@@ -9,7 +9,7 @@
 //  * Flusskontrolle des Druckers, automatische Temperaturkompensation
 //
 //  Benötigt: ESP32 mit Bluetooth LE (ESP32, -S3, -C3, -C6 …) und den
-//  Arduino-ESP32-Core 2.x, 3.x oder 4.x (nutzt dessen BLE-Bibliothek).
+//  Arduino-ESP32-Core 3.x oder 4.x (nutzt dessen BLE-Bibliothek; 2.x ungetestet).
 //
 //  © 2026 Dennis Gluth · www.gluth.mobi · Lizenz: siehe LIZENZ.txt
 // ---------------------------------------------------------------------------

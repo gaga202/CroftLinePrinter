@@ -45,7 +45,8 @@ void loop() { printer.loop(); }
 
 1. Ordner `CroftLinePrinter` nach `Dokumente\Arduino\libraries\` kopieren
    (oder in der Arduino IDE: *Sketch › Bibliothek einbinden › .ZIP-Bibliothek hinzufügen*).
-2. Board: ESP32, ESP32-S3, ESP32-C3 oder ESP32-C6 (Arduino-ESP32-Core 2.x, 3.x oder 4.x).
+2. Board: ESP32, ESP32-S3 oder ESP32-C3 mit Arduino-ESP32-Core 3.x oder 4.x
+   (getestet). ESP32-C6 und Core 2.x sollten ebenfalls gehen, sind aber ungetestet.
 3. *Datei › Beispiele › CroftLinePrinter › LinePrinterDemo* öffnen und hochladen.
 4. Bei „Sketch too big“: *Werkzeuge › Partition Scheme › Huge APP (3MB No OTA)*.
 5. Boards, deren USB-Buchse direkt am ESP32 hängt (typisch bei ESP32-C3 und
@@ -99,7 +100,7 @@ oft gar nicht). Bis dahin – und 3 Minuten nach der letzten Meldung – liefert
 ## Versionen
 
 - **1.1.0** – unterstützt den Arduino-ESP32-Core 4.x mit seiner neuen
-  BLE-Bibliothek (Core 2.x und 3.x weiterhin, auch mit NimBLE);
+  BLE-Bibliothek (Core 3.x weiterhin, auch mit NimBLE);
   `setDebug()` zeigt zusätzlich die Meldungen des Druckers; klassischer ESP32
   (Bluedroid): größere MTU wird nachgefordert, dadurch volle Paketgröße.
   Getestet mit MX10 auf ESP32, ESP32-S3 und ESP32-C3, jeweils mit Core 3.3
