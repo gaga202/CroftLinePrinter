@@ -87,6 +87,14 @@ Energie 30000, Dichte 200, Geschwindigkeit 10. Zu blass → `energy` erhöhen
 (bis 40000), zu dunkel oder Drucker wird heiß → senken. Bei langen Ausdrucken
 den Drucker zwischendurch abkühlen lassen.
 
+## Versionen
+
+- **1.1.0** – unterstützt den Arduino-ESP32-Core 4.x mit seiner neuen
+  BLE-Bibliothek (Core 2.x und 3.x weiterhin, auch mit NimBLE);
+  `setDebug()` zeigt zusätzlich die Meldungen des Druckers.
+  Getestet auf ESP32-S3 mit MX10 (Core 3.3 und 4.0).
+- **1.0.0** – erste Version
+
 ## Lizenz
 
 Privat und nicht kommerziell frei nutzbar, kommerzielle Nutzung nur mit
