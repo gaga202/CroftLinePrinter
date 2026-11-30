@@ -9,6 +9,8 @@
   Board-Core: Arduino-ESP32 2.x, 3.x oder 4.x.
   Hinweis: Bei "Sketch too big" unter Werkzeuge > Partition Scheme
            "Huge APP (3MB No OTA)" wählen – die BLE-Bibliothek ist groß.
+           ESP32-C3 u. a. mit USB direkt am Chip: Werkzeuge > USB CDC On Boot
+           > "Enabled", sonst bleibt der serielle Monitor leer.
 
   © 2026 Dennis Gluth · www.gluth.mobi
 */

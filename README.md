@@ -48,6 +48,9 @@ void loop() { printer.loop(); }
 2. Board: ESP32, ESP32-S3, ESP32-C3 oder ESP32-C6 (Arduino-ESP32-Core 2.x, 3.x oder 4.x).
 3. *Datei › Beispiele › CroftLinePrinter › LinePrinterDemo* öffnen und hochladen.
 4. Bei „Sketch too big“: *Werkzeuge › Partition Scheme › Huge APP (3MB No OTA)*.
+5. Boards, deren USB-Buchse direkt am ESP32 hängt (typisch bei ESP32-C3 und
+   vielen S3-Boards, „USB JTAG/serial debug unit“): *Werkzeuge › USB CDC On
+   Boot › Enabled* wählen, sonst bleibt der serielle Monitor leer.
 
 Der ESP32-S2 hat kein Bluetooth und wird nicht unterstützt.
 
@@ -92,7 +95,7 @@ den Drucker zwischendurch abkühlen lassen.
 - **1.1.0** – unterstützt den Arduino-ESP32-Core 4.x mit seiner neuen
   BLE-Bibliothek (Core 2.x und 3.x weiterhin, auch mit NimBLE);
   `setDebug()` zeigt zusätzlich die Meldungen des Druckers.
-  Getestet auf ESP32-S3 mit MX10 (Core 3.3 und 4.0).
+  Getestet mit MX10 auf ESP32-S3 (Core 3.3 und 4.0) und ESP32-C3 (Core 3.3).
 - **1.0.0** – erste Version
 
 ## Lizenz
