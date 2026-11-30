@@ -94,8 +94,10 @@ den Drucker zwischendurch abkühlen lassen.
 
 - **1.1.0** – unterstützt den Arduino-ESP32-Core 4.x mit seiner neuen
   BLE-Bibliothek (Core 2.x und 3.x weiterhin, auch mit NimBLE);
-  `setDebug()` zeigt zusätzlich die Meldungen des Druckers.
-  Getestet mit MX10 auf ESP32-S3 (Core 3.3 und 4.0) und ESP32-C3 (Core 3.3).
+  `setDebug()` zeigt zusätzlich die Meldungen des Druckers; klassischer ESP32
+  (Bluedroid): größere MTU wird nachgefordert, dadurch volle Paketgröße.
+  Getestet mit MX10 auf ESP32-S3 (Core 3.3 und 4.0), ESP32-C3 und ESP32
+  (WROOM-32D) (Core 3.3).
 - **1.0.0** – erste Version
 
 ## Lizenz

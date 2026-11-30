@@ -388,7 +388,15 @@ bool CroftLinePrinter::afterConnect() {
 #if CROFT_BLE_V4
   uint16_t mtu = _ble->client.getMTU();
 #else
+  // Bluedroid (klassischer ESP32) trägt die ausgehandelte MTU erst ein, wenn die
+  // Antwort des Druckers da ist – das kann nach der Dienstsuche noch ausstehen.
   uint16_t mtu = _ble->client->getMTU();
+  if (mtu <= 23) {                                         // automatische Anfrage beim Verbinden gescheitert
+    bool ok = _ble->client->setMTU(247);                   // erneut anfordern
+    delay(1000);                                           // Antwort (ESP_GATTC_CFG_MTU_EVT) abwarten
+    mtu = _ble->client->getMTU();
+    log("MTU erneut angefordert (%s): %u", ok ? "gesendet" : "Fehler", mtu);
+  }
 #endif
   _packet = (mtu > 23) ? (uint16_t)(mtu - 3 < 180 ? mtu - 3 : 180) : 20;
   _connected = true;
