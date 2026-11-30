@@ -90,14 +90,20 @@ Energie 30000, Dichte 200, Geschwindigkeit 10. Zu blass → `energy` erhöhen
 (bis 40000), zu dunkel oder Drucker wird heiß → senken. Bei langen Ausdrucken
 den Drucker zwischendurch abkühlen lassen.
 
+Die Kopftemperatur (`temperature()`) kennt die Bibliothek nur, wenn der
+Drucker sie von sich aus meldet – abfragen lässt sie sich nicht. Der MX10
+tut das nur gelegentlich (mal nach dem Verbinden, mal nach einem Druck,
+oft gar nicht). Bis dahin – und 3 Minuten nach der letzten Meldung – liefert
+`temperature()` den Wert -1, und die Energie wird nicht angepasst.
+
 ## Versionen
 
 - **1.1.0** – unterstützt den Arduino-ESP32-Core 4.x mit seiner neuen
   BLE-Bibliothek (Core 2.x und 3.x weiterhin, auch mit NimBLE);
   `setDebug()` zeigt zusätzlich die Meldungen des Druckers; klassischer ESP32
   (Bluedroid): größere MTU wird nachgefordert, dadurch volle Paketgröße.
-  Getestet mit MX10 auf ESP32-S3 (Core 3.3 und 4.0), ESP32-C3 und ESP32
-  (WROOM-32D) (Core 3.3).
+  Getestet mit MX10 auf ESP32, ESP32-S3 und ESP32-C3, jeweils mit Core 3.3
+  und 4.0.
 - **1.0.0** – erste Version
 
 ## Lizenz

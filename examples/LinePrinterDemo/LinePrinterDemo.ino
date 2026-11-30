@@ -77,9 +77,9 @@ void demoPage() {
 
 void statusLine() {
   printer.setCharsPerLine(48);
-  int t = printer.temperature();
-  printer.printf("Laufzeit %lu s  ·  Kopf %s\n", millis() / 1000,
-                 t >= 0 ? (String(t) + " °C").c_str() : "? °C");
+  int t = printer.temperature();       // -1, solange der Drucker keine gemeldet hat
+  if (t >= 0) printer.printf("Laufzeit %lu s  ·  Kopf %d °C\n", millis() / 1000, t);
+  else        printer.printf("Laufzeit %lu s\n", millis() / 1000);
   // Kein flush(): printer.loop() schließt den Auftrag nach 1,5 s ohne Text ab
 }
 
