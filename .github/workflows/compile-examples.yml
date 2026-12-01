@@ -7,6 +7,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  ESP32_INDEX: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,16 +19,24 @@ jobs:
         core: ["3.3.12", "4.0.0"]
         board: [esp32, esp32s3, esp32c3]
     steps:
-      - uses: actions/checkout@v4
-      - uses: arduino/compile-sketches@v1
-        with:
-          fqbn: esp32:esp32:${{ matrix.board }}:PartitionScheme=huge_app
-          platforms: |
-            - name: esp32:esp32
-              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
-              version: ${{ matrix.core }}
-          libraries: |
-            - source-path: ./
-          sketch-paths: |
-            - examples
-          enable-warnings-report: true
+      - uses: actions/checkout@v5
+      - uses: arduino/setup-arduino-cli@v2
+
+      # Der Core lädt große Toolchains – bei Aussetzern bis zu dreimal versuchen
+      - name: ESP32-Core ${{ matrix.core }} installieren
+        run: |
+          for i in 1 2 3; do
+            arduino-cli core update-index --additional-urls "$ESP32_INDEX" &&
+            arduino-cli core install "esp32:esp32@${{ matrix.core }}" --additional-urls "$ESP32_INDEX" && exit 0
+            echo "Versuch $i fehlgeschlagen, neuer Versuch in 30 s"; sleep 30
+          done
+          exit 1
+
+      - name: Beispiele kompilieren
+        run: |
+          for ex in examples/*/; do
+            echo "== $ex"
+            arduino-cli compile --fqbn "esp32:esp32:${{ matrix.board }}" \
+              --board-options PartitionScheme=huge_app \
+              --library . --warnings all "$ex"
+          done
