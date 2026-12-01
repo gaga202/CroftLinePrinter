@@ -3,3 +3,7 @@
 # Binärdateien nie umwandeln
 *.png binary
 *.bin binary
+# nicht ins Release-ZIP (git archive)
+.github export-ignore
+.gitattributes export-ignore
+.gitignore export-ignore
