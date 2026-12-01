@@ -2,7 +2,8 @@
 
 ## Unveröffentlicht
 
-- Neue Beispiele DataLogger, Receipt und BarChart (bisher nur in der Anleitung).
+- Neue Beispiele DataLogger, Receipt und BarChart (bisher nur in der Anleitung),
+  auf dem MX10 mit ESP32 (WROOM-32D) und Core 3.3.12 getestet.
 - README: kurze englische Zusammenfassung.
 - Repository auf GitHub mit CI (arduino-lint, Builds für Core 3.x/4.x,
   native Tests); Tests liegen jetzt in `extras/test/`.
