@@ -6,6 +6,15 @@ zum **Zeilendrucker** – ideal als Log-, Protokoll- oder Bondrucker.
 
 **→ Anleitung: [docs/readme.md](docs/readme.md) · API-Referenz: [docs/api.md](docs/api.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md)**
 
+> **English:** Arduino library for the **ESP32** that turns a cheap Bluetooth
+> thermal mini printer (MX10 and compatible models using the "51 78" protocol,
+> service `AE30`) into a **line printer**. It inherits from Arduino `Print`
+> (`print`, `println`, `printf`), has built-in fonts from 4 to 96 characters
+> per line, UTF-8 with German umlauts and €, bold/inverse/underline/double
+> height, alignment, word wrap and printer flow control. Tested on ESP32,
+> ESP32-S3 and ESP32-C3 with Arduino-ESP32 core 3.3.12 and 4.0.0.
+> The code example below works as is; the documentation is in German.
+
 ```cpp
 #include <CroftLinePrinter.h>
 CroftLinePrinter printer;

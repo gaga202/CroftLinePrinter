@@ -1,5 +1,11 @@
 # Änderungen
 
+## Unveröffentlicht
+
+- README: kurze englische Zusammenfassung.
+- Repository auf GitHub mit CI (arduino-lint, Builds für Core 3.x/4.x,
+  native Tests); Tests liegen jetzt in `extras/test/`.
+
 ## 1.1.0 – 2026-12-01
 
 ### Neu
