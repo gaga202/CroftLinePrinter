@@ -1,6 +1,6 @@
 # CroftLinePrinter – Anleitung
 
-Version 1.1.0 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
+Version 1.2.0 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
 
 CroftLinePrinter macht aus einem Bluetooth-Thermo-Minidrucker (MX10 und
 Geräte mit demselben Protokoll) einen **Zeilendrucker für den ESP32**. Text
@@ -54,14 +54,14 @@ Protokoll „22 21“ (V5X) werden nicht unterstützt.
 ## 2. Installation
 
 **Arduino IDE:** *Sketch › Bibliothek einbinden › .ZIP-Bibliothek
-hinzufügen…* und `CroftLinePrinter-1.1.0.zip` auswählen. Alternativ den
+hinzufügen…* und `CroftLinePrinter-1.2.0.zip` auswählen. Alternativ den
 Ordner `CroftLinePrinter` nach `Dokumente\Arduino\libraries\` kopieren und die
 IDE neu starten.
 
 **arduino-cli:**
 
 ```
-arduino-cli lib install --zip-path CroftLinePrinter-1.1.0.zip
+arduino-cli lib install --zip-path CroftLinePrinter-1.2.0.zip
 ```
 
 (Dafür muss in der arduino-cli-Konfiguration

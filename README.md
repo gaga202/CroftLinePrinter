@@ -90,7 +90,7 @@ Erklärt werden alle Beispiele in der [Anleitung](docs/readme.md#9-beispiele).
 
 ## Versionen
 
-Aktuell **1.1.0** – alle Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
+Aktuell **1.2.0** – alle Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 

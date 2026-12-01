@@ -1,6 +1,6 @@
 # CroftLinePrinter – API-Referenz
 
-Version 1.1.0 · Einführung und Konzepte: [readme.md](readme.md)
+Version 1.2.0 · Einführung und Konzepte: [readme.md](readme.md)
 
 ```arduino
 #include <CroftLinePrinter.h>
