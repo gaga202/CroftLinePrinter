@@ -470,7 +470,10 @@ Mitgeliefert (*Datei › Beispiele › CroftLinePrinter*):
   | `/status` | Temperatur und Status anzeigen |
   | `/help` | Befehlsübersicht |
 
-### Messwerte protokollieren
+- **DataLogger**, **Receipt**, **BarChart** – die drei folgenden Programme,
+  ebenfalls im Menü *Datei › Beispiele › CroftLinePrinter*.
+
+### Messwerte protokollieren (DataLogger)
 
 Druckt alle 10 Sekunden eine Zeile mit Laufzeit und Spannung an GPIO 4.
 Nach 5 Sekunden Pause schiebt der Drucker das Papier vor.
@@ -504,7 +507,7 @@ void loop() {
 }
 ```
 
-### Kassenbon
+### Kassenbon (Receipt)
 
 ```cpp
 #include <CroftLinePrinter.h>
@@ -560,7 +563,7 @@ void loop() { printer.loop(); }
 Akzentbuchstaben wie „É“ sind nicht im Zeichensatz und würden als `?`
 gedruckt – deshalb „CAFE“.
 
-### Balkendiagramm
+### Balkendiagramm (BarChart)
 
 ```cpp
 #include <CroftLinePrinter.h>

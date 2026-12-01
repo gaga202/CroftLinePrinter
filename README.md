@@ -68,8 +68,11 @@ void loop() { printer.loop(); }
 - **SerialToPrinter** – alles, was im seriellen Monitor eingegeben wird,
   wird gedruckt. Befehle wie `/cpl 48`, `/bold on`, `/center`, `/feed`.
 
-Weitere Beispiele (Messwert-Protokoll, Kassenbon, Balkendiagramm) stehen in
-der [Anleitung](docs/readme.md#9-beispiele).
+- **DataLogger** – druckt alle 10 s eine Zeile mit Laufzeit und Messwert.
+- **Receipt** – Kassenbon mit Posten, Punkten bis zum Betrag und Summe.
+- **BarChart** – Balkendiagramm aus eigenen Pixelzeilen (`printRow`).
+
+Erklärt werden alle Beispiele in der [Anleitung](docs/readme.md#9-beispiele).
 
 ## Das Wichtigste in Kürze
 
