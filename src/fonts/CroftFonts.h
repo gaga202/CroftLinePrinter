@@ -7,7 +7,7 @@
 // (Bitstream-Vera-Lizenz, siehe FONTS.txt). font3x5 ist eine eigene Schrift.
 // Nur in CroftTextRenderer.cpp einbinden (Daten liegen sonst mehrfach im Flash).
 #pragma once
-#include "CroftFont.h"
+#include "../CroftFont.h"
 
 
 // font3x5: 3x5, eigene 3x5-Pixelschrift (CROFT-Works)

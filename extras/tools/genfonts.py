@@ -1,4 +1,4 @@
-"""Erzeugt src/CroftFonts.h (3x5 aus font3x5.py, 6x11/8x16 aus DejaVu Sans Mono). Benötigt Pillow."""
+"""Erzeugt src/fonts/CroftFonts.h (3x5 aus font3x5.py, 6x11/8x16 aus DejaVu Sans Mono). Benötigt Pillow."""
 import sys
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 from font3x5 import G
@@ -43,7 +43,7 @@ L=['// Automatisch erzeugt – nicht von Hand ändern.',
    '// font6x11/font8x16 sind Bitmaps, abgeleitet von DejaVu Sans Mono',
    '// (Bitstream-Vera-Lizenz, siehe FONTS.txt). font3x5 ist eine eigene Schrift.',
    '// Nur in CroftTextRenderer.cpp einbinden (Daten liegen sonst mehrfach im Flash).',
-   '#pragma once','#include "CroftFont.h"','',
+   '#pragma once','#include "../CroftFont.h"','',
    
    '']
 for name,w,h,ym,gl,desc in fonts:
@@ -55,5 +55,5 @@ for name,w,h,ym,gl,desc in fonts:
     L.append(f'static const CroftFont {name} = {{ {w}, {h}, {ym}, {name}_data, "{name[4:]}" }};')
     L.append('')
 
-open(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', '..', 'src', 'CroftFonts.h'),'w',encoding='utf-8').write('\n'.join(L)+'\n')
+open(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', '..', 'src', 'fonts', 'CroftFonts.h'),'w',encoding='utf-8').write('\n'.join(L)+'\n')
 print(len(CHARS))

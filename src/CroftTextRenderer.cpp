@@ -1,7 +1,7 @@
 // CroftTextRenderer – siehe Header
 #include "CroftTextRenderer.h"
 #include <string.h>
-#include "CroftFonts.h"
+#include "fonts/CroftFonts.h"
 
 CroftTextRenderer::CroftTextRenderer()
   : _cpl(48), _cell(8), _sx(1), _sy(1), _heightScale(1), _lineSpacing(2), _tabSize(8),

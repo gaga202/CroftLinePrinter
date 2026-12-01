@@ -1,4 +1,4 @@
-// Schriftbeschreibung für CroftLinePrinter (Daten in CroftFonts.h)
+// Schriftbeschreibung für CroftLinePrinter (Daten in fonts/CroftFonts.h)
 #pragma once
 #include <stdint.h>
 

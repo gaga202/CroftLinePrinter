@@ -11,7 +11,7 @@
 //  Benötigt: ESP32 mit Bluetooth LE (ESP32, -S3, -C3, -C6 …) und den
 //  Arduino-ESP32-Core 3.x oder 4.x (nutzt dessen BLE-Bibliothek; 2.x ungetestet).
 //
-//  © 2026 Dennis Gluth · www.gluth.mobi · Lizenz: siehe LIZENZ.txt
+//  © 2026 Dennis Gluth · www.gluth.mobi · Lizenz: siehe LICENSE.txt
 // ---------------------------------------------------------------------------
 #pragma once
 #include <Arduino.h>
@@ -43,6 +43,10 @@ public:
 
   /// Direkt per MAC-Adresse verbinden ("aa:bb:cc:dd:ee:ff"), ohne Suche.
   bool connectAddress(const char* mac);
+
+  /// Gegenstück zu begin(): laufenden Auftrag abschließen und trennen.
+  /// Der BLE-Stack des ESP32 bleibt aktiv; connect() geht danach wieder.
+  void end()                    { flush(); disconnect(); }
 
   void disconnect();
   bool isConnected() const;
@@ -90,6 +94,8 @@ public:
 
   /// In loop() aufrufen: schließt einen Auftrag nach autoFlushMs ohne Text ab
   void loop();
+  /// Anderer Name für loop() – wie poll() in anderen Arduino-Bibliotheken
+  void poll()                    { loop(); }
   void setAutoFlush(uint32_t ms) { _autoFlushMs = ms; }
 
   // ---- Einstellungen / Status --------------------------------------------

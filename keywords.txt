@@ -1,14 +1,31 @@
+#######################################
+# Syntax Coloring Map For CroftLinePrinter
+#######################################
+
+#######################################
+# Datatypes (KEYWORD1)
+#######################################
+
 CroftLinePrinter	KEYWORD1
 CroftTextRenderer	KEYWORD1
 CroftPrintSettings	KEYWORD1
 CroftAlign	KEYWORD1
 CroftPrinterState	KEYWORD1
+CroftFont	KEYWORD1
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+begin	KEYWORD2
+end	KEYWORD2
 connect	KEYWORD2
 connectAddress	KEYWORD2
 disconnect	KEYWORD2
 isConnected	KEYWORD2
 printerName	KEYWORD2
 printerAddress	KEYWORD2
+poll	KEYWORD2
 setCharsPerLine	KEYWORD2
 charsPerLine	KEYWORD2
 setBold	KEYWORD2
@@ -37,3 +54,28 @@ state	KEYWORD2
 requestState	KEYWORD2
 setDebug	KEYWORD2
 renderer	KEYWORD2
+renderLine	KEYWORD2
+glyphIndex	KEYWORD2
+font	KEYWORD2
+cellWidth	KEYWORD2
+scaleX	KEYWORD2
+scaleY	KEYWORD2
+lineHeight	KEYWORD2
+
+#######################################
+# Constants (LITERAL1)
+#######################################
+
+CROFT_PRINT_WIDTH	LITERAL1
+CROFT_ROW_BYTES	LITERAL1
+CROFT_MAX_LINE	LITERAL1
+CROFT_GLYPH_COUNT	LITERAL1
+Left	LITERAL1
+Center	LITERAL1
+Right	LITERAL1
+Unknown	LITERAL1
+Ok	LITERAL1
+NoPaper	LITERAL1
+Overheat	LITERAL1
+LowBattery	LITERAL1
+Busy	LITERAL1

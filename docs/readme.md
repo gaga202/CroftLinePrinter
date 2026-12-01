@@ -1,4 +1,4 @@
-# CroftLinePrinter – Anleitung und Referenz
+# CroftLinePrinter – Anleitung
 
 Version 1.1.0 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
 
@@ -8,7 +8,7 @@ wird wie auf `Serial` ausgegeben – mit `print()`, `println()` und `printf()` �
 und landet Zeile für Zeile auf dem Papier. Schriften sind eingebaut, Umlaute
 und € funktionieren, eine SD-Karte oder ein Bildkonverter ist nicht nötig.
 
-![Simulierter Ausdruck der Demo](vorschau_demo.png)
+![Simulierter Ausdruck der Demo](assets/vorschau_demo.png)
 
 ## Inhalt
 
@@ -21,7 +21,7 @@ und € funktionieren, eine SD-Karte oder ein Bildkonverter ist nicht nötig.
 7. [Verbindung](#7-verbindung)
 8. [Druckqualität, Status und Temperatur](#8-druckqualität-status-und-temperatur)
 9. [Beispiele](#9-beispiele)
-10. [Referenz](#10-referenz)
+10. [Referenz](#10-referenz) → [api.md](api.md)
 11. [Fehlersuche](#11-fehlersuche)
 12. [Grenzen und bekannte Eigenheiten](#12-grenzen-und-bekannte-eigenheiten)
 13. [Anhang: Protokoll des Druckers](#13-anhang-protokoll-des-druckers)
@@ -138,8 +138,8 @@ Bibliothek beginnt einen Auftrag automatisch mit der ersten Ausgabe. Beendet
 wird er
 
 - ausdrücklich mit `flush()` oder `endJob(n)`, oder
-- automatisch durch `loop()`, wenn 1,5 Sekunden lang nichts gedruckt wurde
-  (einstellbar mit `setAutoFlush()`).
+- automatisch durch `loop()` (oder gleichbedeutend `poll()`), wenn
+  1,5 Sekunden lang nichts gedruckt wurde (einstellbar mit `setAutoFlush()`).
 
 Beim Beenden wird auch eine angefangene Zeile ohne `'\n'` noch gedruckt.
 
@@ -328,6 +328,14 @@ printer.connectAddress("09:12:19:38:30:4f");
 
 `printerName()` und `printerAddress()` liefern Name und Adresse des
 verbundenen Druckers.
+
+### Trennen
+
+`end()` schließt einen laufenden Auftrag ab (wie `flush()`) und trennt die
+Verbindung – danach ist der Drucker wieder für das Handy frei.
+`disconnect()` trennt sofort, ohne den Auftrag abzuschließen. Der
+Bluetooth-Stack des ESP32 bleibt in beiden Fällen aktiv; ein späteres
+`connect()` funktioniert ohne erneutes `begin()`.
 
 ### Verbindung verloren
 
@@ -586,105 +594,7 @@ void loop() { printer.loop(); }
 
 ## 10. Referenz
 
-`#include <CroftLinePrinter.h>`
-
-### Verbindung
-
-| Funktion | Beschreibung |
-|---|---|
-| `void begin(const char* name = "CROFT-LinePrinter")` | Bluetooth starten. Einmal in `setup()`; weitere Aufrufe werden ignoriert. |
-| `bool connect(const char* filter = "MX", uint32_t timeoutMs = 10000)` | Drucker suchen und verbinden (blockiert). `true` bei Erfolg oder wenn schon verbunden. |
-| `bool connectAddress(const char* mac)` | Direkt mit `"aa:bb:cc:dd:ee:ff"` verbinden, ohne Suche. |
-| `void disconnect()` | Verbindung trennen. |
-| `bool isConnected() const` | Besteht eine Verbindung? |
-| `String printerName() const` | Name des verbundenen Druckers (leer bei `connectAddress`). |
-| `String printerAddress() const` | MAC-Adresse des verbundenen Druckers. |
-
-### Text und Layout
-
-| Funktion | Beschreibung |
-|---|---|
-| `print(…)`, `println(…)`, `printf(…)`, `write(…)` | Ausgabe wie bei `Serial` (von `Print` geerbt). `'\n'` druckt die Zeile. |
-| `bool setCharsPerLine(uint8_t n)` | 4…96 Zeichen pro Zeile; wählt Schrift und Größe. `false` bei ungültigem Wert. |
-| `uint8_t charsPerLine() const` | aktuelle Zeichenzahl (Standard 48) |
-| `void setBold(bool)` | fett |
-| `void setUnderline(bool)` | unterstrichen |
-| `void setInverse(bool)` | weiß auf schwarz |
-| `void setDoubleHeight(bool)` | doppelt hoch |
-| `void setHeightScale(uint8_t f)` | 1…4-fache Höhe |
-| `void setAlign(CroftAlign a)` | `CroftAlign::Left`, `Center`, `Right` |
-| `void setLineSpacing(uint8_t px)` | Zusatzabstand unter Zeilen (Standard 2) |
-| `void setTabSize(uint8_t n)` | Tabulatorweite (Standard 8) |
-| `void setWordWrap(bool)` | Umbruch an Wortgrenzen (Standard `true`) |
-| `void resetStyle()` | fett, invers, unterstrichen, Höhe, Ausrichtung zurücksetzen |
-
-Alle Funktionen, die das Aussehen ändern, drucken eine angefangene Zeile vorher aus.
-
-### Linien, Grafik, Aufträge
-
-| Funktion | Beschreibung |
-|---|---|
-| `void separator(char c = '-')` | Zeile aus dem Zeichen `c` |
-| `void rule(uint8_t dicke = 2)` | Pixellinie über die Textbreite |
-| `void leftRight(const char* l, const char* r, char fill = ' ')` | links- und rechtsbündiger Text in einer Zeile |
-| `void feed(uint16_t n)` | n Pixelzeilen vorschieben |
-| `void printRow(const uint8_t zeile[48])` | eine Pixelzeile drucken (LSB = links, 1 = schwarz) |
-| `void flush()` | angefangene Zeile drucken, Auftrag beenden, `endFeed` vorschieben |
-| `void endJob(uint16_t n)` | wie `flush()`, aber mit n Pixelzeilen Vorschub |
-| `void loop()` | in `loop()` aufrufen: beendet Aufträge nach der Auto-Flush-Pause, gibt Debug-Meldungen aus |
-| `void setAutoFlush(uint32_t ms)` | Pause bis zum automatischen Auftragsende (Standard 1500) |
-
-### Einstellungen und Status
-
-| Funktion | Beschreibung |
-|---|---|
-| `CroftPrintSettings& settings()` | Druckparameter `quality`, `energy`, `density`, `speed`, `endFeed` (wirken ab dem nächsten Auftrag) |
-| `void setAutoTemperature(bool)` | Energie an die Kopftemperatur anpassen (Standard `true`) |
-| `int temperature() const` | letzte gemeldete Kopftemperatur in °C, -1 = unbekannt |
-| `CroftPrinterState state() const` | letzter gemeldeter Status |
-| `void requestState()` | Status anfragen (Antwort asynchron) |
-| `void setDebug(Stream& s)` | Debug-Ausgabe, z. B. `setDebug(Serial)` |
-| `const CroftTextRenderer& renderer() const` | Infos zur gewählten Schrift, z. B. `renderer().font()->name`, `scaleX()`, `scaleY()`, `cellWidth()`, `lineHeight()` |
-
-### Für Fortgeschrittene
-
-| Funktion | Beschreibung |
-|---|---|
-| `void setPacketSize(uint16_t n)` | Größe der Bluetooth-Pakete (20…244 Byte). Wird **beim Verbinden** automatisch aus der MTU bestimmt (meist 180) – nur nach `connect()` ändern. |
-| `void setPacketInterval(uint16_t ms)` | Pause nach jedem Paket (Standard 20 ms). Größer, falls der Drucker Zeilen verschluckt. |
-
-### Konstanten
-
-| Name | Wert | Bedeutung |
-|---|---|---|
-| `CROFT_PRINT_WIDTH` | 384 | Druckbreite in Pixeln |
-| `CROFT_ROW_BYTES` | 48 | Bytes pro Pixelzeile |
-| `CROFT_MAX_LINE` | 512 | max. Zeichen einer logischen Zeile (längere werden geteilt) |
-
-### Text in eigene Pixelzeilen umwandeln
-
-Der Textteil steckt in der eigenständigen Klasse `CroftTextRenderer` – ohne
-Bluetooth. Damit lässt sich derselbe Text z. B. auf einem Display ausgeben
-oder vorab ansehen:
-
-```cpp
-#include <CroftTextRenderer.h>
-
-CroftTextRenderer r;
-
-void zeileFertig(const uint8_t* zeile, void* ctx) {
-  // 48 Byte, LSB = links: hier auf ein Display zeichnen o. Ä.
-}
-
-void setup() {
-  r.setCharsPerLine(32);
-  r.setAlign(CroftAlign::Center);
-  const char* text = "Hallo Welt";
-  r.renderLine(text, strlen(text), zeileFertig, nullptr);   // liefert die Anzahl Pixelzeilen
-}
-
-void loop() {}
-```
+Alle Funktionen mit Syntax, Parametern, Rückgabewerten und Beispielen stehen in der **[API-Referenz](api.md)**.
 
 ## 11. Fehlersuche
 

@@ -59,7 +59,7 @@ d) die Nutzung der Software oder von Teilen davon zur Entwicklung eines
 -------------
 Du darfst die unveränderte Bibliothek kostenlos an andere Privatpersonen
 weitergeben, wenn sie vollständig weitergegeben wird, einschließlich
-LIZENZ.txt und FONTS.txt. Das Anbieten in Bibliotheks-Verzeichnissen,
+LICENSE.txt und FONTS.txt. Das Anbieten in Bibliotheks-Verzeichnissen,
 Paketmanagern oder auf Download-Portalen bedarf der vorherigen schriftlichen
 Zustimmung des Urhebers. Für Links auf www.gluth.mobi ist keine Zustimmung
 nötig.
