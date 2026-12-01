@@ -1,0 +1,14 @@
+# Native Tests ohne ESP32: Renderer, Treiber mit Mock-BLE, beide Beispiele.
+name: Native Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash extras/test/run_tests.sh

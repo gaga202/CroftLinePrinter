@@ -1,0 +1,9 @@
+# Ausgaben der nativen Tests
+extras/test/build/
+extras/test/*.bin
+extras/test/*.pbm
+extras/test/*.png
+build/
+*.o
+*.exe
+__pycache__/

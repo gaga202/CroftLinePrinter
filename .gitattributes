@@ -1,0 +1,5 @@
+# Shell-Skripte immer mit LF (sonst bricht bash an \r ab)
+*.sh text eol=lf
+# Binärdateien nie umwandeln
+*.png binary
+*.bin binary

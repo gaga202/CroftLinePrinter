@@ -1,0 +1,19 @@
+# Prüft die Bibliothek nach der Arduino-Library-Spezifikation (arduino-lint).
+# Nach der Aufnahme in den Library Manager "library-manager: submit" durch
+# "update" ersetzen.
+name: Check Arduino
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/arduino-lint-action@v2
+        with:
+          compliance: strict
+          library-manager: submit
