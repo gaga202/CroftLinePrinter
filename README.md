@@ -71,6 +71,9 @@ void loop() { printer.loop(); }
 - **DataLogger** – druckt alle 10 s eine Zeile mit Laufzeit und Messwert.
 - **Receipt** – Kassenbon mit Posten, Punkten bis zum Betrag und Summe.
 - **BarChart** – Balkendiagramm aus eigenen Pixelzeilen (`printRow`).
+- **IppPrinter** – der ESP32 wird zum **Netzwerkdrucker** (IPP Everywhere):
+  Windows, macOS, Linux, Android und iOS drucken ohne eigenen Treiber
+  darauf, aus jedem Programm. ESP32-S3 empfohlen.
 
 Erklärt werden alle Beispiele in der [Anleitung](docs/readme.md#9-beispiele).
 

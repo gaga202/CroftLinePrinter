@@ -4,6 +4,9 @@
 
 - Neue Beispiele DataLogger, Receipt und BarChart (bisher nur in der Anleitung),
   auf dem MX10 mit ESP32 (WROOM-32D) und Core 3.3.12 getestet.
+- Neues Beispiel IppPrinter: der ESP32 als Netzwerkdrucker (IPP Everywhere,
+  PWG-Raster und Text), WLAN-Einrichtung über einen eigenen Zugangspunkt;
+  unter Windows 11 mit ESP32-S3 getestet, auf dem ESP32-C3 mit IPP-Testclient.
 - README: kurze englische Zusammenfassung.
 - Repository auf GitHub mit CI (arduino-lint, Builds für Core 3.x/4.x,
   native Tests); Tests liegen jetzt in `extras/test/`.

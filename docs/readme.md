@@ -472,6 +472,8 @@ Mitgeliefert (*Datei › Beispiele › CroftLinePrinter*):
 
 - **DataLogger**, **Receipt**, **BarChart** – die drei folgenden Programme,
   ebenfalls im Menü *Datei › Beispiele › CroftLinePrinter*.
+- **IppPrinter** – Netzwerkdrucker für Windows & Co., siehe
+  [unten](#netzwerkdrucker-ippprinter).
 
 ### Messwerte protokollieren (DataLogger)
 
@@ -594,6 +596,54 @@ void setup() {
 
 void loop() { printer.loop(); }
 ```
+
+### Netzwerkdrucker (IppPrinter)
+
+Der ESP32 meldet sich im WLAN als Drucker nach **IPP Everywhere**. Windows
+10/11 (eingebauter „Microsoft IPP Class Driver“), macOS, Linux, Android und
+iOS drucken darauf ohne eigenen Treiber – aus jedem Programm.
+
+**Einrichten**
+
+1. Sketch *IppPrinter* hochladen (Partition Scheme *Huge APP*). Wegen WLAN
+   und Bluetooth gleichzeitig wird ein **ESP32-S3** empfohlen.
+   Beim ESP32-C3 zusätzlich *USB CDC On Boot › Enabled*.
+2. Beim ersten Start öffnet der ESP32 das WLAN **„CROFT-Printer-Setup“**
+   (ohne Passwort); ist der Drucker an, druckt er diese Anleitung aus. Mit
+   Handy oder PC verbinden – die Einrichtungsseite öffnet sich von selbst,
+   sonst `http://192.168.4.1` aufrufen. Netz wählen, Passwort eingeben,
+   *Speichern und neu starten*. Die Daten bleiben im ESP32 (nicht im Sketch).
+   - Neu einrichten: innerhalb von 3 s nach dem Start die **BOOT-Taste**
+     drücken (oder Enter im seriellen Monitor).
+   - Ist das gespeicherte WLAN nicht erreichbar, öffnet sich die Einrichtung
+     ebenfalls; ohne Eingabe startet der ESP32 nach 5 Minuten neu und
+     versucht es erneut.
+3. Danach ist der Drucker als `croft-printer.local` erreichbar; der serielle
+   Monitor zeigt die Adresse, z. B. `http://192.168.1.50:631/ipp/print`.
+4. Windows: *Einstellungen › Bluetooth und Geräte › Drucker und Scanner ›
+   Gerät hinzufügen* – „CROFT LinePrinter“ erscheint in der Liste. Sonst
+   *Manuell hinzufügen › Freigegebenen Drucker über den Namen auswählen*
+   und die Adresse aus Schritt 3 eingeben.
+
+**Verhalten**
+
+- Papierformate: 48 mm breit (Druckbreite), 100, 210 oder 297 mm lang.
+  **Weißraum am Seitenende wird nicht gedruckt** – eine halb leere Seite
+  kostet also kein Papier.
+- Seiten anderer Breite werden auf 384 Pixel verkleinert, Graustufen und
+  Fotos per Fehlerstreuung gerastert.
+- `text/plain` (z. B. aus Skripten) wird mit den eingebauten Schriften
+  gedruckt, 32 Zeichen pro Zeile, UTF-8.
+- Der Bluetooth-Drucker wird beim ersten Auftrag verbunden, falls er beim
+  Start aus war; im Leerlauf versucht der ESP32 es alle 30 s erneut.
+- Statusseite im Browser: `http://<IP>:631/`.
+
+Getestet mit Core 3.3.12: ESP32-S3 mit Windows 11 (Testseite und Ausdrucke
+aus Programmen), ESP32-C3 mit WLAN-Einrichtung über den Zugangspunkt.
+
+Hinweis: Windows erkennt den Drucker an einer Kennung, die aus der
+MAC-Adresse des ESP32 gebildet wird. Nach dem Wechsel auf einen anderen
+ESP32 den Drucker in Windows neu hinzufügen.
 
 ## 10. Referenz
 
