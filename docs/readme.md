@@ -627,7 +627,10 @@ iOS drucken darauf ohne eigenen Treiber – aus jedem Programm.
 
 **Verhalten**
 
-- Papierformate: 48 mm breit (Druckbreite), 100, 210 oder 297 mm lang.
+- Papierformate, alle 48 mm breit (Druckbreite): Notiz 50 mm, **Foto 3:4**
+  (64 mm) und **Foto 2:3** (72 mm, für 10×15 und 9×13), Bon 80/100/150 mm,
+  210 mm, **297 mm (Standard)**, Liste 500 und 1000 mm sowie freie Länge
+  25 bis 2000 mm. Die Länge ist nur die Obergrenze einer Seite:
   **Weißraum am Seitenende wird nicht gedruckt** – eine halb leere Seite
   kostet also kein Papier.
 - Seiten anderer Breite werden auf 384 Pixel verkleinert, Graustufen und

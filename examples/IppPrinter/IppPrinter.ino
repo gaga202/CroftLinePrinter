@@ -18,7 +18,8 @@
   hinzufügen" › "Freigegebenen Drucker über den Namen auswählen" und die
   Adresse eingeben, die der serielle Monitor zeigt (http://<IP>:631/ipp/print).
 
-  Papier: 48 mm breit (Druckbreite des MX10), Länge 100, 210 oder 297 mm.
+  Papier: 48 mm breit (Druckbreite des MX10), Länge 50 mm bis 2 m,
+  darunter Fotoformate 2:3 und 3:4 (Standard 297 mm).
   Weißraum am Seitenende wird nicht gedruckt. Text (text/plain) wird mit
   den eingebauten Schriften gedruckt, alles andere als Bild (PWG-Raster).
 

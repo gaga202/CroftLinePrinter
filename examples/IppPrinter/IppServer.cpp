@@ -27,12 +27,23 @@ enum : uint8_t {
 };
 
 static const int MEDIA_W = 4800;   // 48 mm Druckbreite in 1/100 mm (384 Pixel bei 203 dpi)
+// Papierformate: Breite immer 48 mm, Länge = Obergrenze einer Seite
+// (Weißraum am Seitenende wird nicht gedruckt, lange Seiten kosten nichts).
 static const struct { const char* name; int length; } MEDIA[] = {
-  { "om_croft-short_48x100mm",  10000 },
-  { "om_croft-medium_48x210mm", 21000 },   // Standard
-  { "om_croft-long_48x297mm",   29700 },
+  { "om_croft-note_48x50mm",      5000 },
+  { "om_croft-photo-3x4_48x64mm", 6400 },  // Foto 3:4
+  { "om_croft-photo-2x3_48x72mm", 7200 },  // Foto 2:3 (10x15, 9x13)
+  { "om_croft-receipt_48x80mm",   8000 },
+  { "om_croft-receipt_48x100mm", 10000 },
+  { "om_croft-receipt_48x150mm", 15000 },
+  { "om_croft-a5_48x210mm",      21000 },
+  { "om_croft-a4_48x297mm",      29700 },  // Standard
+  { "om_croft-list_48x500mm",    50000 },
+  { "om_croft-list_48x1000mm",  100000 },
 };
-static const int MEDIA_DEFAULT = 1;
+static const int MEDIA_DEFAULT = 7;
+// freie Länge (benutzerdefiniertes Format)
+static const int CUSTOM_MIN = 2500, CUSTOM_MAX = 200000;   // 25 mm .. 2 m
 
 // ---------------------------------------------------------------------------
 //  IPP-Antwort zusammensetzen
@@ -551,7 +562,25 @@ void IppServer::handleClient(WiFiClient& c) {
 
     o.str(T_KEYWORD, "media-default", MEDIA[MEDIA_DEFAULT].name);
     o.str(T_KEYWORD, "media-ready", MEDIA[MEDIA_DEFAULT].name);
-    { const char* n = "media-supported"; for (auto& m : MEDIA) { o.str(T_KEYWORD, n, m.name); n = ""; } }
+    {
+      const char* n = "media-supported";
+      for (auto& m : MEDIA) { o.str(T_KEYWORD, n, m.name); n = ""; }
+      o.str(T_KEYWORD, "", "custom_min_48x25mm");
+      o.str(T_KEYWORD, "", "custom_max_48x2000mm");
+    }
+    {                                        // feste Breite, Länge frei oder fest
+      const char* n = "media-size-supported";
+      o.beginCol(n);
+      o.member("x-dimension"); o.integer("", MEDIA_W);
+      o.member("y-dimension"); o.range("", CUSTOM_MIN, CUSTOM_MAX);
+      o.endCol();
+      for (auto& m : MEDIA) {
+        o.beginCol("");
+        o.member("x-dimension"); o.integer("", MEDIA_W);
+        o.member("y-dimension"); o.integer("", m.length);
+        o.endCol();
+      }
+    }
     o.strs(T_KEYWORD, "media-col-supported",
            { "media-size", "media-top-margin", "media-bottom-margin", "media-left-margin", "media-right-margin" });
     o.mediaCol("media-col-default", MEDIA[MEDIA_DEFAULT].length);
