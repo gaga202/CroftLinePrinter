@@ -273,7 +273,7 @@ void IppServer::begin(const char* hostName, const char* name) {
     MDNS.addServiceTxt("ipp", "tcp", "qtotal", "1");
     MDNS.addServiceTxt("ipp", "tcp", "rp", "ipp/print");
     MDNS.addServiceTxt("ipp", "tcp", "ty", name);
-    MDNS.addServiceTxt("ipp", "tcp", "product", "(CROFT LinePrinter)");
+    MDNS.addServiceTxt("ipp", "tcp", "product", ("(" + _name + ")").c_str());
     MDNS.addServiceTxt("ipp", "tcp", "pdl", "application/octet-stream,image/pwg-raster,text/plain");
     MDNS.addServiceTxt("ipp", "tcp", "Color", "F");
     MDNS.addServiceTxt("ipp", "tcp", "Duplex", "F");
@@ -495,11 +495,11 @@ void IppServer::handleClient(WiFiClient& c) {
     o.str(T_KEYWORD, "uri-authentication-supported", "none");
     o.str(T_NAME, "printer-name", _name);
     o.str(T_TEXT, "printer-info", _name);
-    o.str(T_TEXT, "printer-make-and-model", "CROFT LinePrinter");
+    o.str(T_TEXT, "printer-make-and-model", _name);
     o.str(T_TEXT, "printer-location", "");
     o.str(T_URI, "printer-more-info", "http://" + ip + ":631/");
     o.str(T_URI, "printer-uuid", _uuid);
-    o.str(T_TEXT, "printer-device-id", "MFG:CROFT;MDL:LinePrinter;CMD:PWGRaster;");
+    o.str(T_TEXT, "printer-device-id", "MFG:CROFT;MDL:MX10IPP;CMD:PWGRaster;");
     o.enm("printer-state", _busy ? 4 : 3);
     o.str(T_KEYWORD, "printer-state-reasons", "none");
     o.str(T_TEXT, "printer-state-message", _p.isConnected() ? "bereit" : "Drucker wird beim Druck verbunden");

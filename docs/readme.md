@@ -608,7 +608,7 @@ iOS drucken darauf ohne eigenen Treiber – aus jedem Programm.
 1. Sketch *IppPrinter* hochladen (Partition Scheme *Huge APP*). Wegen WLAN
    und Bluetooth gleichzeitig wird ein **ESP32-S3** empfohlen.
    Beim ESP32-C3 zusätzlich *USB CDC On Boot › Enabled*.
-2. Beim ersten Start öffnet der ESP32 das WLAN **„CROFT-Printer-Setup“**
+2. Beim ersten Start öffnet der ESP32 das WLAN **„CROFT-MX10IPP-Setup“**
    (ohne Passwort); ist der Drucker an, druckt er diese Anleitung aus. Mit
    Handy oder PC verbinden – die Einrichtungsseite öffnet sich von selbst,
    sonst `http://192.168.4.1` aufrufen. Netz wählen, Passwort eingeben,
@@ -618,10 +618,10 @@ iOS drucken darauf ohne eigenen Treiber – aus jedem Programm.
    - Ist das gespeicherte WLAN nicht erreichbar, öffnet sich die Einrichtung
      ebenfalls; ohne Eingabe startet der ESP32 nach 5 Minuten neu und
      versucht es erneut.
-3. Danach ist der Drucker als `croft-printer.local` erreichbar; der serielle
+3. Danach ist der Drucker als `croft-mx10ipp.local` erreichbar; der serielle
    Monitor zeigt die Adresse, z. B. `http://192.168.1.50:631/ipp/print`.
 4. Windows: *Einstellungen › Bluetooth und Geräte › Drucker und Scanner ›
-   Gerät hinzufügen* – „CROFT LinePrinter“ erscheint in der Liste. Sonst
+   Gerät hinzufügen* – „CROFT MX10IPP“ erscheint in der Liste. Sonst
    *Manuell hinzufügen › Freigegebenen Drucker über den Namen auswählen*
    und die Adresse aus Schritt 3 eingeben.
 

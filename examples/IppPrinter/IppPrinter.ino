@@ -6,7 +6,7 @@
   Thermodrucker – aus jedem Programm.
 
   WLAN einrichten: Beim ersten Start (oder wenn das WLAN nicht erreichbar
-  ist) öffnet der ESP32 das WLAN "CROFT-Printer-Setup". Mit Handy oder PC
+  ist) öffnet der ESP32 das WLAN "CROFT-MX10IPP-Setup". Mit Handy oder PC
   verbinden – die Einrichtungsseite öffnet sich von selbst, sonst
   http://192.168.4.1 aufrufen. Netz wählen, Passwort eingeben, fertig.
   Ist der Drucker schon an, druckt er diese Anleitung aus.
@@ -14,7 +14,7 @@
   drücken (oder Enter im seriellen Monitor).
 
   Windows: Einstellungen › Bluetooth und Geräte › Drucker und Scanner ›
-  Gerät hinzufügen › "CROFT LinePrinter". Erscheint er nicht: "Manuell
+  Gerät hinzufügen › "CROFT MX10IPP". Erscheint er nicht: "Manuell
   hinzufügen" › "Freigegebenen Drucker über den Namen auswählen" und die
   Adresse eingeben, die der serielle Monitor zeigt (http://<IP>:631/ipp/print).
 
@@ -36,8 +36,9 @@
 // Mehr Stapel für loop(): IPP-Anfragen und Rasterpuffer
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 
-const char* HOST_NAME = "croft-printer";        // erreichbar als croft-printer.local
-const char* SETUP_AP  = "CROFT-Printer-Setup";  // WLAN für die Einrichtung
+const char* HOST_NAME = "croft-mx10ipp";        // erreichbar als croft-mx10ipp.local
+const char* PRINTER_NAME = "CROFT MX10IPP";     // Anzeigename (Windows, Statusseite)
+const char* SETUP_AP  = "CROFT-MX10IPP-Setup";  // WLAN für die Einrichtung
 
 #if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32C6) || defined(CONFIG_IDF_TARGET_ESP32H2)
 const int BOOT_BUTTON = 9;
@@ -80,7 +81,7 @@ void setup() {
   Serial.begin(115200);
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
   delay(1500);
-  Serial.println("\nCROFT LinePrinter als Netzwerkdrucker");
+  Serial.println("\nCROFT MX10IPP – Netzwerkdrucker");
 
   printer.begin(HOST_NAME);
   if (printer.connect("MX", 10000))
@@ -106,7 +107,7 @@ void setup() {
   Serial.printf("WLAN verbunden, IP-Adresse %s\n", WiFi.localIP().toString().c_str());
 
   ipp.setLog(Serial);
-  ipp.begin(HOST_NAME);
+  ipp.begin(HOST_NAME, PRINTER_NAME);
 }
 
 void loop() {

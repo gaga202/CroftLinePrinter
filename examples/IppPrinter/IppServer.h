@@ -10,7 +10,7 @@ public:
   explicit IppServer(CroftLinePrinter& p) : _p(p), _server(631) {}
 
   /// Startet Server und mDNS. hostName ohne ".local", name = Anzeigename.
-  void begin(const char* hostName, const char* name = "CROFT LinePrinter");
+  void begin(const char* hostName, const char* name = "CROFT MX10IPP");
   /// In loop() aufrufen
   void loop();
 

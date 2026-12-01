@@ -55,11 +55,11 @@ void runWifiSetupPortal(const char* apName, uint32_t timeoutMs) {
   const String page =
     "<!DOCTYPE html><html><head><meta charset=utf-8>"
     "<meta name=viewport content='width=device-width,initial-scale=1'>"
-    "<title>CROFT LinePrinter</title><style>"
+    "<title>CROFT MX10IPP</title><style>"
     "body{font-family:sans-serif;max-width:24em;margin:2em auto;padding:0 1em}"
     "label{display:block;margin-top:1em}select,input,button{width:100%;padding:.5em;font-size:1em;box-sizing:border-box}"
     "button{margin-top:1.5em}</style></head><body>"
-    "<h2>CROFT LinePrinter</h2><p>WLAN für den Netzwerkdrucker einrichten.</p>"
+    "<h2>CROFT MX10IPP</h2><p>WLAN für den Netzwerkdrucker einrichten.</p>"
     "<form method=post action=/save>"
     "<label>WLAN<select name=ssid>" + options + "<option value=''>anderes …</option></select></label>"
     "<label>oder Name von Hand<input name=other autocapitalize=none></label>"
