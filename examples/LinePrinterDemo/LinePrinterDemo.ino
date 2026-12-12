@@ -97,7 +97,7 @@ void setup() {
   // printer.settings().endFeed = 64;
 
   Serial.println("Drucker einschalten ...");
-  while (!printer.connect("MX", 10000)) {   // "MX10", "MX" oder "" (jeder AE30-Drucker)
+  while (!printer.connect("", 10000)) {     // "" = MX- und DP-Drucker, sonst z. B. "MX10" oder "DP_L1S"
     Serial.println("Nicht gefunden – neuer Versuch");
   }
   Serial.printf("Verbunden mit %s, Schrift bei 48 Zeichen: %s\n",
@@ -110,7 +110,7 @@ void loop() {
 
   if (!printer.isConnected()) {
     Serial.println("Verbindung verloren – verbinde neu ...");
-    printer.connect("MX", 10000);
+    printer.connect("", 10000);
     return;
   }
 

@@ -66,13 +66,13 @@ void setup() {
   printer.setDebug(Serial);
   printer.begin("CROFT-Serial");
   printer.setAutoFlush(3000);   // nach 3 s Pause Papier vorschieben
-  while (!printer.connect("MX", 10000)) Serial.println(F("Drucker nicht gefunden – neuer Versuch"));
+  while (!printer.connect("", 10000)) Serial.println(F("Drucker nicht gefunden – neuer Versuch"));
   help();
 }
 
 void loop() {
   printer.loop();
-  if (!printer.isConnected()) { printer.connect("MX", 10000); return; }
+  if (!printer.isConnected()) { printer.connect("", 10000); return; }
 
   while (Serial.available()) {
     char c = Serial.read();

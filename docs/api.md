@@ -1,6 +1,6 @@
 # CroftLinePrinter – API-Referenz
 
-Version 1.2.0 · Einführung und Konzepte: [readme.md](readme.md)
+Version 1.3.0 · Einführung und Konzepte: [readme.md](readme.md)
 
 ```arduino
 #include <CroftLinePrinter.h>
@@ -10,6 +10,7 @@ Version 1.2.0 · Einführung und Konzepte: [readme.md](readme.md)
 - [Struktur CroftPrintSettings](#struktur-croftprintsettings) – Druckparameter
 - [Aufzählung CroftAlign](#aufzählung-croftalign) – Ausrichtung
 - [Aufzählung CroftPrinterState](#aufzählung-croftprinterstate) – Druckerstatus
+- [Aufzählung CroftPrinterFamily](#aufzählung-croftprinterfamily) – MX- oder DP-Protokoll
 - [Klasse CroftTextRenderer](#klasse-crofttextrenderer) – Text in Pixelzeilen umwandeln (ohne Bluetooth)
 - [Konstanten](#konstanten)
 
@@ -105,7 +106,7 @@ printer.connect(filter, timeoutMs)
 
 #### Parameter
 
-- **filter:** Anfang des Gerätenamens (`const char*`, Groß-/Kleinschreibung egal), Standard `"MX"`. `""` nimmt jeden Drucker, der den Dienst `AE30` anbietet oder dessen Name mit „MX“ beginnt.
+- **filter:** Anfang des Gerätenamens (`const char*`, Groß-/Kleinschreibung egal), Standard `""`: jeder Drucker, der den Dienst `AE30` anbietet oder dessen Name mit „MX“ oder „DP_“ beginnt. Das Protokoll (MX oder DP) wird nach dem Verbinden automatisch erkannt, siehe `family()`.
 - **timeoutMs:** maximale Suchzeit in Millisekunden (`uint32_t`), Standard 10000
 
 #### Rückgabe
@@ -240,6 +241,30 @@ Adresse als `String`, z. B. `"09:12:19:38:30:4f"`
 ```arduino
 Serial.printf("Verbunden mit %s (%s)\n",
               printer.printerName().c_str(), printer.printerAddress().c_str());
+```
+
+### `printer.family()`
+
+Liefert das Protokoll des verbundenen Druckers.
+
+#### Syntax
+
+```
+printer.family()
+```
+
+#### Parameter
+
+Keine
+
+#### Rückgabe
+
+`CroftPrinterFamily::MX` (Dienst `AE30`), `CroftPrinterFamily::DP` (Dienst `FF00`) oder `CroftPrinterFamily::None` (noch nicht verbunden)
+
+#### Beispiel
+
+```arduino
+if (printer.family() == CroftPrinterFamily::DP) printer.settings().dpDensity = 1;
 ```
 
 ### Text ausgeben
@@ -799,7 +824,7 @@ Nichts
 
 Liefert die zuletzt vom Drucker gemeldete Kopftemperatur. Der MX10 meldet
 sie nur gelegentlich von sich aus; abfragen lässt sie sich nicht. Meldungen
-älter als 3 Minuten gelten als unbekannt.
+älter als 3 Minuten gelten als unbekannt. DP-Drucker melden keine Temperatur.
 
 #### Syntax
 
@@ -973,6 +998,10 @@ Druckparameter, die zu Beginn jedes Auftrags an den Drucker gehen. Zugriff
 | `density` | `uint8_t` | 200 | Dichte; 0 = nicht senden |
 | `speed` | `uint8_t` | 10 | Geschwindigkeit |
 | `endFeed` | `uint16_t` | 48 | Vorschub am Auftragsende in Pixelzeilen (48 = 6 mm) |
+| `dpDensity` | `uint8_t` | 2 | nur DP-Drucker: Dichte 0 hell, 1 mittel, 2 dunkel; > 2 = nicht senden |
+| `dpCompress` | `int8_t` | -1 | nur DP-Drucker: Bilder im zlib-Format (`1F 10`); -1 automatisch nach Modell, 0 nie (`GS v 0`), 1 immer |
+
+`quality`, `energy`, `density` und `speed` gelten nur für MX-Drucker.
 
 ---
 
@@ -996,6 +1025,17 @@ Druckparameter, die zu Beginn jedes Auftrags an den Drucker gehen. Zugriff
 | `CroftPrinterState::Overheat` | Druckkopf überhitzt |
 | `CroftPrinterState::LowBattery` | Akku schwach |
 | `CroftPrinterState::Busy` | druckt gerade |
+| `CroftPrinterState::CoverOpen` | Deckel offen (nur DP-Drucker) |
+
+---
+
+## Aufzählung CroftPrinterFamily
+
+| Wert | Bedeutung |
+|---|---|
+| `CroftPrinterFamily::None` | nicht verbunden |
+| `CroftPrinterFamily::MX` | Protokoll „51 78“, Dienst `AE30` (MX10, Cat-Printer) |
+| `CroftPrinterFamily::DP` | ESC/POS-artig, Dienst `FF00` (DP_L1, DP_L1S) |
 
 ---
 

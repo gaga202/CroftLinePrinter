@@ -1,5 +1,39 @@
 # Änderungen
 
+## 1.3.0 – 2026-12-12
+
+### Neu
+- **DP-Drucker** (DP_L1, DP_L1S …, App „Pocket Printer“): Dienst `FF00`,
+  ESC/POS-artige Befehle, Rasterblöcke „GS v 0“ und Flusskontrolle über
+  Credits. Das Protokoll wird beim Verbinden automatisch erkannt.
+- `family()` und `CroftPrinterFamily` (MX/DP), `settings().dpDensity`
+  (0 hell … 2 dunkel), `CroftPrinterState::CoverOpen`.
+- Bilder für DP_L1S & Co. im zlib-Format (`1F 10`), wie die Hersteller-App –
+  der DP_L1S nimmt unkomprimierte Bilder nicht an. Die Daten gehen als
+  „stored“-Block (ohne Rechenaufwand). `settings().dpCompress`: -1 automatisch,
+  0 nie, 1 immer.
+- Vor jedem DP-Auftrag wird der Status abgefragt; ohne Papier oder bei offenem
+  Deckel wird der Auftrag verworfen.
+- Schutz für DP-Drucker: nie mehr Credits ansammeln, als der Drucker auf einmal
+  vergibt; hängt der Drucker 30 s mitten im Bild, wird bis zum Neuverbinden
+  nichts mehr gesendet (statt weiterzusenden und Zeichensalat zu erzeugen).
+- Native Tests mit simuliertem DP-Drucker (`driver_test_dp`), zlib- und
+  unkomprimierter Durchlauf; die zlib-Blöcke werden entpackt und per Adler-32
+  geprüft (zlib ist dafür nicht nötig; ist zlib vorhanden, zusätzlich gegengeprüft).
+- README: Liste kompatibler Drucker.
+
+### Geändert
+- `connect()` sucht standardmäßig nach MX- **und** DP-Druckern (Filter `""`
+  statt `"MX"`). Mit `connect("MX")` bleibt das alte Verhalten erhalten.
+- Beispiele LinePrinterDemo und SerialToPrinter verbinden mit beiden Familien.
+
+### Getestet
+- MX10 mit ESP32-C3 (Core 3.3.12): LinePrinterDemo, IppPrinter (Text, Raster,
+  Windows-Testseite) – unverändert korrekt.
+
+### Hinweis
+- Mit DP-Druckern am ESP32 noch nicht auf echter Hardware getestet.
+
 ## 1.2.0 – 2026-12-01
 
 Die Bibliothek selbst ist unverändert; neu sind Beispiele und das Repository.

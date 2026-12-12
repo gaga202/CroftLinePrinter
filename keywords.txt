@@ -11,6 +11,7 @@ CroftTextRenderer	KEYWORD1
 CroftPrintSettings	KEYWORD1
 CroftAlign	KEYWORD1
 CroftPrinterState	KEYWORD1
+CroftPrinterFamily	KEYWORD1
 CroftFont	KEYWORD1
 
 #######################################
@@ -25,6 +26,7 @@ disconnect	KEYWORD2
 isConnected	KEYWORD2
 printerName	KEYWORD2
 printerAddress	KEYWORD2
+family	KEYWORD2
 poll	KEYWORD2
 setCharsPerLine	KEYWORD2
 charsPerLine	KEYWORD2

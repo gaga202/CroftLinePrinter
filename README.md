@@ -1,14 +1,14 @@
 # CroftLinePrinter
 
 Arduino-Bibliothek für den **ESP32**: Ein Bluetooth-Thermo-Minidrucker
-(MX10 und baugleiche Geräte mit dem Protokoll „51 78“, Service `AE30`) wird
+(MX10, Cat-Printer mit Protokoll „51 78“ oder DP-Drucker wie DP_L1S) wird
 zum **Zeilendrucker** – ideal als Log-, Protokoll- oder Bondrucker.
 
 **→ Anleitung: [docs/readme.md](docs/readme.md) · API-Referenz: [docs/api.md](docs/api.md) · Änderungen: [CHANGELOG.md](CHANGELOG.md)**
 
 > **English:** Arduino library for the **ESP32** that turns a cheap Bluetooth
-> thermal mini printer (MX10 and compatible models using the "51 78" protocol,
-> service `AE30`) into a **line printer**. It inherits from Arduino `Print`
+> thermal mini printer (MX10 and compatible "51 78" models, service `AE30`,
+> or DP printers such as the DP_L1S, service `FF00`) into a **line printer**. It inherits from Arduino `Print`
 > (`print`, `println`, `printf`), has built-in fonts from 4 to 96 characters
 > per line, UTF-8 with German umlauts and €, bold/inverse/underline/double
 > height, alignment, word wrap and printer flow control. Tested on ESP32,
@@ -21,7 +21,7 @@ CroftLinePrinter printer;
 
 void setup() {
   printer.begin();
-  if (printer.connect("MX")) {            // Drucker suchen und verbinden
+  if (printer.connect()) {                // MX- oder DP-Drucker suchen und verbinden
     printer.setCharsPerLine(32);
     printer.println("Hallo Welt! Grüße, 12,50 €");
     printer.flush();                      // Auftrag beenden, Papier vorschieben
@@ -49,7 +49,25 @@ void loop() { printer.loop(); }
 |---|---|
 | Boards | ESP32, ESP32-S3, ESP32-C3 (getestet); andere ESP32 mit BLE ungetestet; **nicht** ESP32-S2 und ESP8266 (kein Bluetooth) |
 | Arduino-Core | Arduino-ESP32 3.x oder 4.x (getestet: 3.3.12 und 4.0.0); 2.x ungetestet |
-| Drucker | MX10 (getestet); andere Drucker mit Protokoll „51 78“ wahrscheinlich |
+| Drucker | MX-Protokoll „51 78“ (Service `AE30`) oder DP-Protokoll (Service `FF00`), siehe [Kompatible Drucker](#kompatible-drucker) |
+
+## Kompatible Drucker
+
+| Drucker | Handy-App | Protokoll | CroftLinePrinter | CROFT Stickerei (PC) | Getestet |
+|---|---|---|---|---|---|
+| MX10 | Fun Print | MX („51 78“, Service `AE30`) | ✔ | ✔ | selbst |
+| Cat-Printer | iPrint | MX („51 78“, Service `AE30`) | ✔ (erwartet) | ✔ | Rückmeldung eines Nutzers |
+| DP_L1S (SwitchOn) | Pocket Printer | DP (Service `FF00`) | ✔ ab 1.3.0 (noch ungetestet) | ✔ ab 1.1 | Rückmeldung eines Nutzers (PC) |
+
+**Passt mein Drucker?** Den besten Hinweis gibt die Handy-App: „Fun Print“,
+„iPrint“ und ähnliche Cat-Printer-Apps sprechen sehr wahrscheinlich das
+MX-Protokoll. Gerätenamen mit „DP_“ bzw. die App „Pocket Printer“ stehen für
+das DP-Protokoll. Die Bibliothek erkennt das Protokoll beim Verbinden selbst
+(`printer.family()`).
+
+Rückmeldungen zu weiteren Druckern – funktioniert oder nicht, mit
+Gerätename und App – gerne als [Issue](https://github.com/gaga202/CroftLinePrinter/issues)
+oder über [www.gluth.mobi](https://www.gluth.mobi).
 
 ## Installation
 
@@ -90,7 +108,7 @@ Erklärt werden alle Beispiele in der [Anleitung](docs/readme.md#9-beispiele).
 
 ## Versionen
 
-Aktuell **1.2.0** – alle Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
+Aktuell **1.3.0** – alle Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 

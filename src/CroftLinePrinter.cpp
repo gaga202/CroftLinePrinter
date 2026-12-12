@@ -73,6 +73,22 @@ namespace {
   const uint16_t UUID_CMD     = 0xAE01;
   const uint16_t UUID_NOTIFY  = 0xAE02;
   const uint16_t UUID_DATA    = 0xAE03;
+
+  // DP-Drucker (DP_L1, DP_L1S …, App "Pocket Printer")
+  const uint16_t DP_SERVICE   = 0xFF00;
+  const uint16_t DP_RESP      = 0xFF01;   // Notify: Antworten (Status, Fertig "AA"/"OK")
+  const uint16_t DP_WRITE     = 0xFF02;   // Write without response: alles
+  const uint16_t DP_FLOW      = 0xFF03;   // Notify: 01 NN = Credits, 02 LO HI = Paketgröße
+  const uint8_t  DP_ENABLE[4] = { 0x10, 0xFF, 0xF1, 0x03 };
+  const uint8_t  DP_STOP[4]   = { 0x10, 0xFF, 0xF1, 0x45 };
+  const uint8_t  DP_STATUS[3] = { 0x10, 0xFF, 0x40 };
+
+  // DP erwartet Bit 7 = linkes Pixel, der Renderer liefert Bit 0 = links
+  inline uint8_t rev8(uint8_t b) {
+    b = (uint8_t)((b & 0xF0) >> 4 | (b & 0x0F) << 4);
+    b = (uint8_t)((b & 0xCC) >> 2 | (b & 0x33) << 2);
+    return (uint8_t)((b & 0xAA) >> 1 | (b & 0x55) << 1);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -82,7 +98,7 @@ namespace {
 
 struct CroftLinePrinter::Ble {
   BLEClient client;                       // leere Handles = nicht vorhanden
-  BLERemoteCharacteristic cmd, data, notify;
+  BLERemoteCharacteristic cmd, data, notify, flow;   // flow: nur DP (FF03)
   BLEAdvertisedDevice found;
   volatile bool haveFound = false;
 };
@@ -93,7 +109,8 @@ struct CroftLinePrinter::Ble {
   BLEClient* client = nullptr;
   BLERemoteCharacteristic* cmd = nullptr;     // AE01 Befehle
   BLERemoteCharacteristic* data = nullptr;    // Druckdaten (AE01, bei MXW-Modellen AE03)
-  BLERemoteCharacteristic* notify = nullptr;  // AE02 Meldungen
+  BLERemoteCharacteristic* notify = nullptr;  // AE02 bzw. FF01 Meldungen
+  BLERemoteCharacteristic* flow = nullptr;    // nur DP: FF03 Credits
   BLEAdvertisedDevice* found = nullptr;
   volatile bool haveFound = false;
 
@@ -117,6 +134,9 @@ namespace {
   };
   void notifyCb(BLERemoteCharacteristic*, uint8_t* data, size_t len, bool) {
     if (g_self) g_self->_onNotify(data, len);
+  }
+  void flowCb(BLERemoteCharacteristic*, uint8_t* data, size_t len, bool) {
+    if (g_self) g_self->_onFlow(data, len);
   }
 }
 
@@ -164,7 +184,7 @@ bool CroftLinePrinter::_matches(const String& name, bool hasService) const {
     n.toUpperCase(); f.toUpperCase();
     return n.startsWith(f);
   }
-  return hasService || name.startsWith("MX");
+  return hasService || name.startsWith("MX") || name.startsWith("DP_");
 }
 
 bool CroftLinePrinter::connect(const char* nameFilter, uint32_t timeoutMs) {
@@ -258,7 +278,7 @@ bool CroftLinePrinter::connectMac(const char* mac) {
   return afterConnect();
 }
 
-bool CroftLinePrinter::setupGatt() {
+bool CroftLinePrinter::setupGattMX() {
   BLERemoteService svc = _ble->client.getService(BLEUUID(UUID_SERVICE));
   if (!svc) {                                              // Fallback: alle Services durchsuchen
     for (BLERemoteService& s : _ble->client.getServices())
@@ -278,12 +298,44 @@ bool CroftLinePrinter::setupGatt() {
     }
   }
   if (!_ble->cmd) return false;
+  _family = CroftPrinterFamily::MX;
+  _ble->flow = BLERemoteCharacteristic();
   // Hersteller-App: Druckdaten bei MXW-Modellen über AE03, sonst AE01
   String n = _name; n.toUpperCase();
   _ble->data = (ae03 && n.startsWith("MXW")) ? ae03 : _ble->cmd;
   if (_ble->notify && _ble->notify.canNotify())
     _ble->notify.subscribe(BLESubscription::Notify,
       [this](BLERemoteCharacteristic&, const uint8_t* d, size_t len, BLESubscription) { _onNotify(d, len); });
+  return true;
+}
+
+bool CroftLinePrinter::setupGattDP() {
+  BLERemoteService svc = _ble->client.getService(BLEUUID(DP_SERVICE));
+  if (!svc) {
+    for (BLERemoteService& s : _ble->client.getServices())
+      if (uuidIs(s.getUUID(), "ff00")) { svc = s; break; }
+  }
+  if (!svc) return false;
+  _ble->cmd = svc.getCharacteristic(BLEUUID(DP_WRITE));
+  _ble->notify = svc.getCharacteristic(BLEUUID(DP_RESP));
+  _ble->flow = svc.getCharacteristic(BLEUUID(DP_FLOW));
+  if (!_ble->cmd || !_ble->notify || !_ble->flow) {
+    for (BLERemoteCharacteristic& c : svc.getCharacteristics()) {
+      BLEUUID u = c.getUUID();
+      if (!_ble->cmd && uuidIs(u, "ff02")) _ble->cmd = c;
+      if (!_ble->notify && uuidIs(u, "ff01")) _ble->notify = c;
+      if (!_ble->flow && uuidIs(u, "ff03")) _ble->flow = c;
+    }
+  }
+  if (!_ble->cmd || !_ble->notify) return false;
+  _family = CroftPrinterFamily::DP;                        // vor dem Abonnieren: Meldungen kommen sofort
+  _ble->data = _ble->cmd;
+  if (_ble->notify.canNotify())
+    _ble->notify.subscribe(BLESubscription::Notify,
+      [this](BLERemoteCharacteristic&, const uint8_t* d, size_t len, BLESubscription) { _onNotify(d, len); });
+  if (_ble->flow && _ble->flow.canNotify())
+    _ble->flow.subscribe(BLESubscription::Notify,
+      [this](BLERemoteCharacteristic&, const uint8_t* d, size_t len, BLESubscription) { _onFlow(d, len); });
   return true;
 }
 
@@ -334,7 +386,7 @@ bool CroftLinePrinter::connectMac(const char* mac) {
   return afterConnect();
 }
 
-bool CroftLinePrinter::setupGatt() {
+bool CroftLinePrinter::setupGattMX() {
   BLEClient* cl = _ble->client;
   BLERemoteService* svc = cl->getService(BLEUUID(UUID_SERVICE));
   if (!svc) {                                              // Fallback: alle Services durchsuchen
@@ -357,10 +409,45 @@ bool CroftLinePrinter::setupGatt() {
     }
   }
   if (!_ble->cmd) return false;
+  _family = CroftPrinterFamily::MX;
+  _ble->flow = nullptr;
   // Hersteller-App: Druckdaten bei MXW-Modellen über AE03, sonst AE01
   String n = _name; n.toUpperCase();
   _ble->data = (ae03 && n.startsWith("MXW")) ? ae03 : _ble->cmd;
   if (_ble->notify && _ble->notify->canNotify()) _ble->notify->registerForNotify(notifyCb);
+  return true;
+}
+
+bool CroftLinePrinter::setupGattDP() {
+  BLEClient* cl = _ble->client;
+  BLERemoteService* svc = cl->getService(BLEUUID(DP_SERVICE));
+  if (!svc) {
+    auto* all = cl->getServices();
+    if (all) for (auto& kv : *all)
+      if (uuidIs(kv.second->getUUID(), "ff00")) { svc = kv.second; break; }
+  }
+  if (!svc) return false;
+  _ble->cmd = svc->getCharacteristic(BLEUUID(DP_WRITE));
+  _ble->notify = svc->getCharacteristic(BLEUUID(DP_RESP));
+  _ble->flow = svc->getCharacteristic(BLEUUID(DP_FLOW));
+  auto* chars = svc->getCharacteristics();
+  if (chars && (!_ble->cmd || !_ble->notify || !_ble->flow)) {
+    for (auto& kv : *chars) {
+      const BLEUUID& u = kv.second->getUUID();
+      if (!_ble->cmd && uuidIs(u, "ff02")) _ble->cmd = kv.second;
+      if (!_ble->notify && uuidIs(u, "ff01")) _ble->notify = kv.second;
+      if (!_ble->flow && uuidIs(u, "ff03")) _ble->flow = kv.second;
+    }
+    // wie die Hersteller-App: notfalls die erste Characteristic mit "Write without response"
+    if (!_ble->cmd)
+      for (auto& kv : *chars)
+        if (kv.second->canWriteNoResponse()) { _ble->cmd = kv.second; break; }
+  }
+  if (!_ble->cmd || !_ble->notify) return false;
+  _family = CroftPrinterFamily::DP;                        // vor dem Abonnieren: Meldungen kommen sofort
+  _ble->data = _ble->cmd;
+  if (_ble->notify->canNotify()) _ble->notify->registerForNotify(notifyCb);
+  if (_ble->flow && _ble->flow->canNotify()) _ble->flow->registerForNotify(flowCb);
   return true;
 }
 
@@ -371,13 +458,27 @@ void CroftLinePrinter::disconnect() {
 
 #endif
 
+/// Erst MX (AE30), dann DP (FF00) versuchen
+bool CroftLinePrinter::setupGatt() {
+  _family = CroftPrinterFamily::None;
+  _credits = 0;
+  _creditMode = false;
+  _dpMtu = 0;
+  _dpRowCount = 0;
+  _dpCreditCap = 0;
+  _dpDrop = false;
+  _dpStalled = false;
+  if (setupGattMX()) return true;
+  return setupGattDP();
+}
+
 /// Gemeinsamer Teil nach erfolgreichem Verbindungsaufbau
 bool CroftLinePrinter::afterConnect() {
 #if !CROFT_BLE_V4
   delay(300);                                              // MTU-Aushandlung abwarten (4.x: connect() wartet selbst)
 #endif
   if (!setupGatt()) {
-    log("Service AE30 / Characteristic AE01 nicht gefunden");
+    log("kein unterstützter Drucker: weder Service AE30 (MX) noch FF00 (DP) gefunden");
 #if CROFT_BLE_V4
     _ble->client.disconnect();
 #else
@@ -402,7 +503,16 @@ bool CroftLinePrinter::afterConnect() {
   _connected = true;
   _paused = false;
   _inJob = false;
-  log("verbunden, MTU %u, Paket %u Byte", mtu, _packet);
+  if (_family == CroftPrinterFamily::DP) {
+    // Der Drucker meldet nach dem Abonnieren von FF03 Credits und Paketgröße
+    uint32_t t0 = millis();
+    while (!_creditMode && millis() - t0 < 2000) delay(10);
+    if (_dpMtu >= 20 && _dpMtu < _packet) _packet = _dpMtu;
+    if (_creditMode) log("DP-Drucker: %d Credits, Paketgröße %u", _credits.load(), _dpMtu);
+    else log("DP-Drucker: keine Credit-Meldung – sende ohne Credit-Flusskontrolle");
+  }
+  log("verbunden (%s), MTU %u, Paket %u Byte",
+      _family == CroftPrinterFamily::DP ? "DP-Protokoll" : "MX-Protokoll", mtu, _packet);
   requestState();
   return true;
 }
@@ -412,6 +522,22 @@ void CroftLinePrinter::_onDisconnect() {
   _paused = false;
   _inJob = false;
   _bufLen = 0;
+  _dpRowCount = 0;
+  _creditMode = false;
+  _credits = 0;
+}
+
+void CroftLinePrinter::_onFlow(const uint8_t* d, size_t n) {
+  if (n == 2 && d[0] == 0x01) {                            // 01 NN: NN neue Credits
+    // nie mehr ansammeln, als der Drucker je auf einmal vergeben hat (Schutz vor
+    // doppelt gemeldeten Freigaben, sonst läuft der Puffer des Druckers über)
+    if (d[1] > _dpCreditCap) _dpCreditCap = d[1];
+    int old = _credits.load();
+    while (!_credits.compare_exchange_weak(old, min(old + (int)d[1], _dpCreditCap))) {}
+    _creditMode = true;
+  } else if (n == 3 && d[0] == 0x02) {                     // 02 LO HI: Paketgröße des Druckers
+    _dpMtu = (uint16_t)(d[1] | (d[2] << 8));
+  }
 }
 
 void CroftLinePrinter::dumpNotes() {
@@ -438,6 +564,19 @@ void CroftLinePrinter::_onNotify(const uint8_t* d, size_t n) {
     } else {
       _noteLost = (uint16_t)(_noteLost + 1);
     }
+  }
+  if (_family == CroftPrinterFamily::DP) {
+    // 1 Byte Status (Bit 7 nie gesetzt); AA bzw. "OK" = Auftrag fertig
+    if (n == 1 && !(d[0] & 0x80)) {
+      uint8_t b = d[0];
+      if (b & 0x04)      _state = CroftPrinterState::NoPaper;
+      else if (b & 0x02) _state = CroftPrinterState::CoverOpen;
+      else if (b & 0x50) _state = CroftPrinterState::Overheat;
+      else if (b & 0x08) _state = CroftPrinterState::LowBattery;
+      else if (b & 0x01) _state = CroftPrinterState::Busy;
+      else               _state = CroftPrinterState::Ok;
+    }
+    return;
   }
   if (same(d, n, P1, sizeof P1) || same(d, n, P2, sizeof P2) || same(d, n, P3, sizeof P3)) { _paused = true;  return; }
   if (same(d, n, R1, sizeof R1) || same(d, n, R2, sizeof R2) || same(d, n, R3, sizeof R3)) { _paused = false; return; }
@@ -469,10 +608,25 @@ int CroftLinePrinter::temperature() const {
 
 void CroftLinePrinter::writePacket(const uint8_t* data, size_t len) {
   if (!isConnected() || !_ble->data) return;
+  if (_family == CroftPrinterFamily::DP && (_dpDrop || _dpStalled)) return;
   uint32_t t0 = millis();
   while (_paused && isConnected()) {                       // Drucker-Puffer voll
     if (millis() - t0 > 15000) { log("Flusskontrolle: Timeout"); _paused = false; break; }
     delay(5);
+  }
+  if (_creditMode) {                                       // DP: jedes Paket kostet einen Credit
+    while (_credits.load() <= 0 && isConnected()) {
+      if (millis() - t0 > 30000) {
+        // Der Drucker nimmt nichts mehr an (z. B. Papier mitten im Bild ausgegangen).
+        // Weitersenden würde als Bilddaten gedruckt -> bis zum Neuverbinden nichts mehr senden.
+        log("DP: keine Credits (Timeout) – Drucker hängt; bitte aus-/einschalten und neu verbinden");
+        _dpStalled = true;
+        _state = CroftPrinterState::Busy;
+        return;
+      }
+      delay(2);
+    }
+    _credits--;
   }
 #if CROFT_BLE_V4
   _ble->data.writeValue(data, len, false);                 // write without response
@@ -492,7 +646,81 @@ void CroftLinePrinter::sendBytes(const uint8_t* data, size_t len) {
 }
 
 void CroftLinePrinter::flushPackets() {
+  dpFlushRows();
   if (_bufLen) { writePacket(_buf, _bufLen); _bufLen = 0; }
+}
+
+// Eine Pixelzeile (48 Byte, Bit 0 = linkes Pixel) an den Drucker
+void CroftLinePrinter::emitRow(const uint8_t* row) {
+  if (_family != CroftPrinterFamily::DP) {
+    sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);
+    return;
+  }
+  // DP: Zeilen sammeln und als Rasterblock "GS v 0" senden
+  if (!_dpRows) {
+    _dpRows = (uint8_t*)malloc(DP_MAX_ROWS * CROFT_ROW_BYTES);
+    if (!_dpRows) return;
+  }
+  uint8_t* dst = _dpRows + (size_t)_dpRowCount * CROFT_ROW_BYTES;
+  for (uint8_t i = 0; i < CROFT_ROW_BYTES; i++) dst[i] = rev8(row[i]);
+  if (++_dpRowCount >= (dpUseZlib() ? DP_MAX_ROWS : DP_RAW_ROWS)) dpFlushRows();
+}
+
+static uint32_t adler32(const uint8_t* p, size_t n) {
+  uint32_t a = 1, b = 0;
+  while (n--) { a = (a + *p++) % 65521; b = (b + a) % 65521; }
+  return (b << 16) | a;
+}
+
+bool CroftLinePrinter::dpUseZlib() const {
+  if (_set.dpCompress >= 0) return _set.dpCompress != 0;
+  // automatisch wie die Hersteller-App (Modelle mit setCompress(true), Auszug)
+  String n = _name; n.toUpperCase();
+  return n.startsWith("DP_L1S") || n.startsWith("DP_L81H") || n.startsWith("DP_Y50_") ||
+         n.startsWith("DP_A3") || n.startsWith("DP_A4") || n.startsWith("DP_D80") ||
+         n.startsWith("DP_A80H") || n.startsWith("DP_A81H");
+}
+
+void CroftLinePrinter::dpFlushRows() {
+  if (_family != CroftPrinterFamily::DP || _dpRowCount == 0) return;
+  uint8_t n = _dpRowCount;
+  _dpRowCount = 0;
+  size_t len = (size_t)n * CROFT_ROW_BYTES;                // max. 128 * 48 = 6144 Byte
+  if (!dpUseZlib()) {
+    const uint8_t head[8] = { 0x1D, 0x76, 0x30, 0x00, CROFT_ROW_BYTES, 0x00, n, 0x00 };
+    sendBytes(head, sizeof head);
+    sendBytes(_dpRows, len);
+    return;
+  }
+  // Bild im zlib-Format, wie es die App für DP_L1S & Co. sendet:
+  //   1F 10 wH wL hH hL | Länge (4 Byte, Big Endian) | zlib-Strom
+  // Der zlib-Strom enthält einen einzigen "stored"-Block (Daten unverändert) –
+  // jeder zlib-Decoder versteht das, und der ESP32 braucht dafür weder Rechenzeit
+  // noch zusätzlichen Speicher.
+  uint32_t zlen = 2 + 5 + (uint32_t)len + 4;
+  const uint8_t head[10] = { 0x1F, 0x10, 0x00, CROFT_ROW_BYTES, 0x00, n,
+                             (uint8_t)(zlen >> 24), (uint8_t)(zlen >> 16), (uint8_t)(zlen >> 8), (uint8_t)zlen };
+  sendBytes(head, sizeof head);
+  const uint8_t zhead[2] = { 0x28, 0x15 };                 // CMF: Deflate, Fenster 2^10 (wie die App); FLG: Prüfung
+  sendBytes(zhead, sizeof zhead);
+  const uint8_t blk[5] = { 0x01,                           // letzter Block, Typ "stored"
+                           (uint8_t)(len & 0xFF), (uint8_t)(len >> 8),
+                           (uint8_t)(~len & 0xFF), (uint8_t)((~len >> 8) & 0xFF) };
+  sendBytes(blk, sizeof blk);
+  sendBytes(_dpRows, len);
+  uint32_t ad = adler32(_dpRows, len);
+  const uint8_t tail[4] = { (uint8_t)(ad >> 24), (uint8_t)(ad >> 16), (uint8_t)(ad >> 8), (uint8_t)ad };
+  sendBytes(tail, sizeof tail);
+}
+
+void CroftLinePrinter::dpFeed(uint16_t rows) {
+  dpFlushRows();
+  while (rows) {                                           // ESC J n, n max. 255
+    uint8_t n = rows > 255 ? 255 : (uint8_t)rows;
+    const uint8_t f[3] = { 0x1B, 0x4A, n };
+    sendBytes(f, 3);
+    rows -= n;
+  }
 }
 
 void CroftLinePrinter::sendFrame(uint8_t cmd, const uint8_t* data, uint16_t len) {
@@ -505,6 +733,10 @@ void CroftLinePrinter::sendFrame(uint8_t cmd, const uint8_t* data, uint16_t len)
 
 void CroftLinePrinter::requestState() {
   if (!isConnected()) return;
+  if (_family == CroftPrinterFamily::DP) {
+    writePacket(DP_STATUS, sizeof DP_STATUS);              // Antwort: 1 Byte auf FF01
+    return;
+  }
   uint8_t z = 0;
   uint8_t f[9] = { 0x51, 0x78, CMD_STATE, 0, 1, 0, z, crc8(&z, 1), 0xFF };
 #if CROFT_BLE_V4
@@ -516,6 +748,34 @@ void CroftLinePrinter::requestState() {
 
 void CroftLinePrinter::beginJob() {
   if (_inJob || !isConnected()) return;
+  if (_family == CroftPrinterFamily::DP) {
+    if (_dpStalled) {
+      log("DP: Drucker hängt noch vom letzten Auftrag – bitte aus-/einschalten und neu verbinden");
+      return;
+    }
+    // Papier da, Deckel zu? Status abfragen (Antwort: 1 Byte auf FF01)
+    _dpDrop = false;
+    _state = CroftPrinterState::Unknown;
+    requestState();
+    for (uint32_t t0 = millis(); _state == CroftPrinterState::Unknown && millis() - t0 < 600; ) delay(5);
+    if (_state == CroftPrinterState::NoPaper || _state == CroftPrinterState::CoverOpen) {
+      log(_state == CroftPrinterState::NoPaper ? "DP: kein Papier – Druck verworfen"
+                                               : "DP: Deckel offen – Druck verworfen");
+      _dpDrop = true;                                      // alles bis zum Auftragsende verwerfen
+      _inJob = true;
+      return;
+    }
+    // wie die Hersteller-App: (Dichte), aktivieren, mit 12 Nullbytes aufwecken
+    if (_set.dpDensity <= 2) {
+      const uint8_t dens[5] = { 0x10, 0xFF, 0x10, 0x00, _set.dpDensity };
+      sendBytes(dens, sizeof dens);
+    }
+    sendBytes(DP_ENABLE, sizeof DP_ENABLE);
+    static const uint8_t wake[12] = { 0 };
+    sendBytes(wake, sizeof wake);
+    _inJob = true;
+    return;
+  }
   uint16_t energy = _set.energy;
   int t = temperature();
   if (_autoTemp && t >= 0 && energy) {
@@ -539,6 +799,14 @@ void CroftLinePrinter::beginJob() {
 void CroftLinePrinter::endJob(uint16_t feedRows) {
   flushLine();
   if (!_inJob || !isConnected()) { _inJob = false; return; }
+  if (_family == CroftPrinterFamily::DP) {
+    dpFeed(feedRows);
+    sendBytes(DP_STOP, sizeof DP_STOP);                    // Drucker antwortet nach dem Druck mit AA/"OK"
+    flushPackets();
+    _inJob = false;
+    dumpNotes();
+    return;
+  }
   sendFrame(CMD_SPEED, &_set.speed, 1);
   if (feedRows) { uint8_t f[2] = { (uint8_t)(feedRows & 0xFF), (uint8_t)(feedRows >> 8) }; sendFrame(CMD_FEED, f, 2); }
   sendFrame(CMD_LATTICE, LATTICE_END, sizeof LATTICE_END);
@@ -560,14 +828,14 @@ void CroftLinePrinter::loop() {
 }
 
 void CroftLinePrinter::rowSink(const uint8_t* row, void* ctx) {
-  static_cast<CroftLinePrinter*>(ctx)->sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);
+  static_cast<CroftLinePrinter*>(ctx)->emitRow(row);
 }
 
 void CroftLinePrinter::printRow(const uint8_t row[CROFT_ROW_BYTES]) {
   if (!isConnected()) return;
   flushLine();
   beginJob();
-  sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);
+  emitRow(row);
   _lastActivity = millis();
 }
 
@@ -575,8 +843,12 @@ void CroftLinePrinter::feed(uint16_t rows) {
   if (!isConnected() || !rows) return;
   flushLine();
   beginJob();
-  uint8_t f[2] = { (uint8_t)(rows & 0xFF), (uint8_t)(rows >> 8) };
-  sendFrame(CMD_FEED, f, 2);
+  if (_family == CroftPrinterFamily::DP) {
+    dpFeed(rows);
+  } else {
+    uint8_t f[2] = { (uint8_t)(rows & 0xFF), (uint8_t)(rows >> 8) };
+    sendFrame(CMD_FEED, f, 2);
+  }
   flushPackets();
   _lastActivity = millis();
 }
@@ -646,13 +918,13 @@ void CroftLinePrinter::rule(uint8_t thickness) {
   beginJob();
   uint8_t row[CROFT_ROW_BYTES];
   memset(row, 0, sizeof row);
-  sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);                // etwas Abstand oben
+  emitRow(row);                                            // etwas Abstand oben
   int w = _r.charsPerLine() * _r.cellWidth();
   int x0 = (CROFT_PRINT_WIDTH - w) / 2;
   for (int x = x0; x < x0 + w; x++) row[x >> 3] |= (uint8_t)(1u << (x & 7));
-  for (uint8_t i = 0; i < thickness; i++) sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);
+  for (uint8_t i = 0; i < thickness; i++) emitRow(row);
   memset(row, 0, sizeof row);
-  sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);
+  emitRow(row);
   flushPackets();
   _lastActivity = millis();
 }

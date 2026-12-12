@@ -1,9 +1,9 @@
 # CroftLinePrinter – Anleitung
 
-Version 1.2.0 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
+Version 1.3.0 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
 
-CroftLinePrinter macht aus einem Bluetooth-Thermo-Minidrucker (MX10 und
-Geräte mit demselben Protokoll) einen **Zeilendrucker für den ESP32**. Text
+CroftLinePrinter macht aus einem Bluetooth-Thermo-Minidrucker (MX10,
+Cat-Printer, DP-Drucker wie DP_L1S) einen **Zeilendrucker für den ESP32**. Text
 wird wie auf `Serial` ausgegeben – mit `print()`, `println()` und `printf()` –
 und landet Zeile für Zeile auf dem Papier. Schriften sind eingebaut, Umlaute
 und € funktionieren, eine SD-Karte oder ein Bildkonverter ist nicht nötig.
@@ -45,16 +45,28 @@ und € funktionieren, eine SD-Karte oder ein Bildkonverter ist nicht nötig.
 `https://espressif.github.io/arduino-esp32/package_esp32_index.json`).
 Core 2.x sollte funktionieren, ist aber ungetestet.
 
-**Drucker** – ein Thermodrucker mit dem Protokoll „51 78“ und dem
-Bluetooth-Dienst `AE30`. Getestet ist der **MX10** (58-mm-Papier, 384 Pixel
-Druckbreite). Viele baugleiche „Cat Printer“ nutzen dasselbe Protokoll; sie
-sind wahrscheinlich kompatibel, aber nicht getestet. Drucker mit dem anderen
-Protokoll „22 21“ (V5X) werden nicht unterstützt.
+**Drucker** – ein Thermo-Minidrucker für 58-mm-Papier (384 Pixel
+Druckbreite) mit einem dieser beiden Protokolle. Welches ein Drucker spricht,
+erkennt die Bibliothek beim Verbinden selbst:
+
+| Protokoll | Bluetooth-Dienst | Typische Drucker / Handy-App |
+|---|---|---|
+| **MX** („51 78“) | `AE30` | MX10 (App „Fun Print“), Cat-Printer (App „iPrint“) |
+| **DP** (ESC/POS-artig) | `FF00` | DP_L1, DP_L1S (App „Pocket Printer“) |
+
+| Drucker | Protokoll | CroftLinePrinter | Getestet |
+|---|---|---|---|
+| MX10 | MX | ✔ | selbst |
+| Cat-Printer (iPrint) | MX | ✔ (erwartet) | mit dem PC-Programm CROFT Stickerei |
+| DP_L1S (SwitchOn) | DP | ✔ ab 1.3.0 | mit CROFT Stickerei; mit dem ESP32 **noch ungetestet** |
+
+Drucker mit dem Protokoll „22 21“ (V5X, z. B. MXW01 neuerer Bauart) werden
+nicht unterstützt.
 
 ## 2. Installation
 
 **Arduino IDE:** *Sketch › Bibliothek einbinden › .ZIP-Bibliothek
-hinzufügen…* und `CroftLinePrinter-1.2.0.zip` auswählen. Alternativ den
+hinzufügen…* und `CroftLinePrinter-1.3.0.zip` auswählen. Alternativ den
 Ordner `CroftLinePrinter` nach `Dokumente\Arduino\libraries\` kopieren und die
 IDE neu starten.
 
@@ -307,13 +319,16 @@ dort muss jedes Byte gespiegelt werden.
 
 ```cpp
 printer.begin("Mein-ESP32");        // einmal in setup(); Name des ESP32 in Bluetooth
-printer.connect("MX", 10000);       // bis zu 10 s suchen
+printer.connect("", 10000);         // bis zu 10 s suchen, MX- oder DP-Drucker
 ```
 
 `connect(filter, timeoutMs)` sucht nach einem Drucker, dessen Name mit
 `filter` beginnt (Groß-/Kleinschreibung egal), und verbindet sich mit dem
-ersten Treffer. Mit `""` als Filter wird jeder Drucker genommen, der den
-Dienst `AE30` anbietet oder dessen Name mit „MX“ beginnt. Die Funktion
+ersten Treffer. Mit `""` (Standard) wird jeder Drucker genommen, der den
+Dienst `AE30` anbietet oder dessen Name mit „MX“ oder „DP_“ beginnt. Ob der
+Drucker das MX- oder das DP-Protokoll spricht, erkennt die Bibliothek nach dem
+Verbinden an seinen Diensten; `family()` liefert das Ergebnis
+(`CroftPrinterFamily::MX` oder `::DP`). Die Funktion
 **blockiert**, bis ein Drucker verbunden ist oder die Zeit abläuft, und gibt
 `true` oder `false` zurück. `connect()` ruft `begin()` bei Bedarf selbst auf;
 ein eigener Aufruf von `begin()` lohnt sich, um dem ESP32 einen Namen zu geben.
@@ -382,6 +397,11 @@ an den Drucker gehen. Voreingestellt sind die bewährten Werte für den MX10:
 | `density` | 200 | Dichte; 0 = nicht senden |
 | `speed` | 10 | Geschwindigkeit |
 | `endFeed` | 48 | Vorschub am Auftragsende in Pixelzeilen (48 = 6 mm) |
+| `dpDensity` | 2 | nur DP-Drucker: Dichte 0 = hell, 1 = mittel, 2 = dunkel; größer als 2 = nicht senden |
+| `dpCompress` | -1 | nur DP-Drucker: Bilder im zlib-Format; -1 = automatisch nach Modell (DP_L1S ja, DP_L1 nein), 0 = nie, 1 = immer |
+
+`quality`, `energy`, `density` und `speed` gelten nur für MX-Drucker;
+DP-Drucker kennen nur die drei Dichtestufen in `dpDensity`.
 
 ```cpp
 printer.settings().energy  = 36000;   // etwas dunkler
@@ -401,7 +421,7 @@ lassen.
 °C oder **-1**, wenn keine bekannt ist. Der MX10 meldet seine Temperatur nur
 **gelegentlich und von sich aus** – mal nach dem Verbinden, mal nach einem
 Druck, oft gar nicht. Abfragen lässt sie sich nicht. Meldungen, die älter als
-3 Minuten sind, gelten als unbekannt.
+3 Minuten sind, gelten als unbekannt. DP-Drucker melden keine Temperatur.
 
 Ist eine Temperatur bekannt, senkt die Bibliothek die Energie beim nächsten
 Auftrag automatisch (abschaltbar mit `setAutoTemperature(false)`):
@@ -427,6 +447,7 @@ Auftrag automatisch (abschaltbar mit `setAutoTemperature(false)`):
 | `CroftPrinterState::NoPaper` | kein Papier oder Klappe offen |
 | `CroftPrinterState::Overheat` | Druckkopf überhitzt |
 | `CroftPrinterState::LowBattery` | Akku schwach |
+| `CroftPrinterState::CoverOpen` | Deckel offen (nur DP; MX meldet dafür `NoPaper`) |
 
 Der Status wird bei jedem Auftrag automatisch abgefragt. Mit
 `requestState()` fragst du ihn zusätzlich an; die Antwort kommt nach einigen
@@ -686,6 +707,16 @@ Alle Funktionen mit Syntax, Parametern, Rückgabewerten und Beispielen stehen in
 - **Temperatur** nur, wenn der Drucker sie meldet.
 - Geräte mit Namen „MXW…“ erhalten die Druckdaten wie in der Hersteller-App
   über die Characteristic `AE03`; getestet ist nur der MX10.
+- **DP-Drucker** mit dem ESP32 sind noch nicht auf echter Hardware getestet.
+  Der DP_L1S nimmt Bilder nur im zlib-Format an (am PC bestätigt); die
+  Bibliothek sendet sie deshalb automatisch so – als „stored“-Block, also ohne
+  echte Kompression. Mit `dpCompress = 0` gehen die Daten unkomprimiert
+  („GS v 0“), wie es der DP_L1 bekommt.
+- **Papier:** Vor jedem DP-Auftrag fragt die Bibliothek den Status ab; ohne
+  Papier oder bei offenem Deckel wird der Auftrag verworfen (`state()` meldet
+  den Grund). Nimmt der Drucker mitten im Bild 30 s lang nichts mehr an, sendet
+  die Bibliothek bis zum Neuverbinden nichts mehr – den Drucker dann aus- und
+  einschalten.
 
 ## 13. Anhang: Protokoll des Druckers
 
@@ -723,3 +754,28 @@ Druckdaten (Schreiben ohne Antwort), `AE02` für Meldungen des Druckers
   bis „weiter“ kommt (höchstens 15 s).
 
 Paketgröße: MTU − 3, höchstens 180 Byte; 20 ms Pause zwischen den Paketen.
+
+### DP-Drucker (DP_L1, DP_L1S …)
+
+**Bluetooth:** Dienst `FF00`; Characteristic `FF02` für alles (Schreiben ohne
+Antwort), `FF01` für Antworten (Notify), `FF03` für die Flusskontrolle
+(Notify).
+
+**Flusskontrolle mit Credits:** Nach dem Abonnieren von `FF03` meldet der
+Drucker `01 NN` (NN Credits) und `02 LO HI` (Paketgröße). Jedes gesendete
+Paket kostet einen Credit; neue kommen als weitere `01 NN`-Meldungen. Ohne
+Credits wartet die Bibliothek (höchstens 30 s).
+
+| Befehl | Bedeutung |
+|---|---|
+| `10 FF 10 00 n` | Dichte 0…2 |
+| `10 FF F1 03` | Drucker aktivieren |
+| `00` × 12 | aufwecken |
+| `1D 76 30 00 wL wH hL hH Daten` | Rasterblock (GS v 0), w = 48 Byte je Zeile, Bit 7 = linkes Pixel |
+| `1F 10 wH wL hH hL L3 L2 L1 L0 zlib` | Bild im zlib-Format (DP_L1S & Co.), Länge Big Endian; Header `28 15` = Fenster 2^10 |
+| `1B 4A n` | Vorschub n Pixelzeilen |
+| `10 FF F1 45` | Auftrag beenden; Antwort `AA` oder „OK“ nach dem Druck |
+| `10 FF 40` | Status; Antwort 1 Byte: Bit 0 druckt, Bit 1 Deckel offen, Bit 2 kein Papier, Bit 3 Akku schwach, Bit 4/6 überhitzt |
+
+**Ablauf:** `Status` → `Dichte, aktivieren, aufwecken` → je Textzeile ein
+Bildblock (zlib: höchstens 128, GS v 0: höchstens 32 Pixelzeilen) → `Vorschub, Ende`.

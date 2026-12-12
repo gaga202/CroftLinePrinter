@@ -1,6 +1,8 @@
 // ---------------------------------------------------------------------------
-//  CroftLinePrinter – ESP32 nutzt einen BLE-Thermo-Minidrucker (MX10 u. ä.,
-//  Protokoll "51 78", Service AE30) als Zeilendrucker.
+//  CroftLinePrinter – ESP32 nutzt einen BLE-Thermo-Minidrucker als
+//  Zeilendrucker. Zwei Druckerfamilien, beim Verbinden automatisch erkannt:
+//    MX  Protokoll "51 78", Service AE30 (MX10, Cat-Printer mit App iPrint …)
+//    DP  ESC/POS-artig, Service FF00, Credit-Flusskontrolle (DP_L1, DP_L1S …)
 //
 //  * erbt von Arduino-Print:  printer.println("Hallo"), printer.printf(...)
 //  * eingebettete Schriften (3x5, 6x11, 8x16), 16 bis 96 Zeichen pro Zeile
@@ -15,6 +17,7 @@
 // ---------------------------------------------------------------------------
 #pragma once
 #include <Arduino.h>
+#include <atomic>
 #include "CroftTextRenderer.h"
 
 /// Druckparameter (Standard = bewährte Werte für den MX10)
@@ -24,10 +27,17 @@ struct CroftPrintSettings {
   uint8_t  density  = 200;     // Dichte (F2), 0 = nicht senden
   uint8_t  speed    = 10;      // Geschwindigkeit (BD)
   uint16_t endFeed  = 48;      // Vorschub in Pixelzeilen am Ende eines Druckauftrags
+  uint8_t  dpDensity = 2;      // nur DP-Drucker: 0 hell, 1 mittel, 2 dunkel, > 2 = nicht senden
+  int8_t   dpCompress = -1;    // nur DP-Drucker: Bild im zlib-Format senden; -1 = automatisch
+                               // (wie die Hersteller-App, z. B. DP_L1S ja, DP_L1 nein), 0 = nie, 1 = immer
 };
 
+/// Erkannte Druckerfamilie (gültig nach connect())
+enum class CroftPrinterFamily : uint8_t { None, MX, DP };
+
 /// Druckerstatus aus der Antwort A3
-enum class CroftPrinterState : uint8_t { Unknown, Ok, NoPaper, Overheat, LowBattery, Busy };
+/// Druckerstatus (MX: Antwort A3, DP: Statusbyte auf 10 FF 40)
+enum class CroftPrinterState : uint8_t { Unknown, Ok, NoPaper, Overheat, LowBattery, Busy, CoverOpen };
 
 class CroftLinePrinter : public Print {
 public:
@@ -38,8 +48,9 @@ public:
   void begin(const char* deviceName = "CROFT-LinePrinter");
 
   /// Sucht einen Drucker und verbindet. nameFilter = Namensanfang ("MX10",
-  /// "MX", "" = jeder Drucker mit Service AE30). Blockiert bis timeoutMs.
-  bool connect(const char* nameFilter = "MX", uint32_t timeoutMs = 10000);
+  /// "MX", "DP_L1S", "DP" …). "" = jeder Drucker, dessen Name mit "MX" oder
+  /// "DP_" beginnt oder der Service AE30 anbietet. Blockiert bis timeoutMs.
+  bool connect(const char* nameFilter = "", uint32_t timeoutMs = 10000);
 
   /// Direkt per MAC-Adresse verbinden ("aa:bb:cc:dd:ee:ff"), ohne Suche.
   bool connectAddress(const char* mac);
@@ -53,6 +64,8 @@ public:
   /// Name und Adresse des verbundenen Druckers
   String printerName() const    { return _name; }
   String printerAddress() const { return _address; }
+  /// MX- oder DP-Protokoll (nach connect())
+  CroftPrinterFamily family() const { return _family; }
 
   // ---- Layout -------------------------------------------------------------
   /// 4..96 Zeichen pro Zeile; Schrift wird automatisch gewählt.
@@ -85,6 +98,7 @@ public:
   /// Leere Pixelzeilen vorschieben
   void feed(uint16_t pixelRows);
   /// Eine Rohzeile drucken (48 Byte, LSB = linkes Pixel) – für eigene Grafik
+  /// (für beide Druckerfamilien gleich; die Umrechnung erledigt die Bibliothek)
   void printRow(const uint8_t row[CROFT_ROW_BYTES]);
 
   /// Angefangene Zeile drucken, Auftrag abschließen und Papier vorschieben
@@ -102,10 +116,10 @@ public:
   CroftPrintSettings& settings() { return _set; }
   void setPacketSize(uint16_t n) { _packet = constrain(n, 20, 244); }
   void setPacketInterval(uint16_t ms) { _intervalMs = ms; }
-  /// Energie automatisch an die Kopftemperatur anpassen (Standard: an)
+  /// Energie automatisch an die Kopftemperatur anpassen (Standard: an, nur MX)
   void setAutoTemperature(bool on) { _autoTemp = on; }
 
-  /// Letzte gemeldete Kopftemperatur in °C, -1 = unbekannt
+  /// Letzte gemeldete Kopftemperatur in °C, -1 = unbekannt (DP meldet keine)
   int temperature() const;
   CroftPrinterState state() const { return _state; }
   /// Status beim Drucker anfragen (Antwort kommt asynchron, siehe state())
@@ -119,6 +133,7 @@ public:
 
   // intern (Callbacks)
   void _onNotify(const uint8_t* data, size_t len);
+  void _onFlow(const uint8_t* data, size_t len);     // DP: Credits/Paketgröße (FF03)
   void _onDisconnect();
   bool _matches(const String& name, bool hasService) const;
 
@@ -138,6 +153,19 @@ private:
   volatile uint32_t _tempMs = 0;
   volatile CroftPrinterState _state = CroftPrinterState::Unknown;
   bool _inJob = false;
+  CroftPrinterFamily _family = CroftPrinterFamily::None;
+  // DP-Drucker: Credits (jedes Paket kostet einen), Paketgröße, Zeilenpuffer
+  std::atomic<int> _credits{0};
+  volatile bool _creditMode = false;
+  volatile uint16_t _dpMtu = 0;
+  static const uint8_t DP_MAX_ROWS = 128;  // Puffer: Pixelzeilen je Bildblock (zlib)
+  static const uint8_t DP_RAW_ROWS = 32;   // Pixelzeilen je Rasterblock (GS v 0, unkomprimiert)
+  int _dpCreditCap = 0;                    // größte Credit-Zuteilung = Puffer des Druckers
+  volatile bool _dpDrop = false;           // aktueller Auftrag wird verworfen (kein Papier …)
+  volatile bool _dpStalled = false;        // Drucker hängt mitten im Bild -> bis zum Neuverbinden nichts senden
+  bool dpUseZlib() const;
+  uint8_t* _dpRows = nullptr;
+  uint8_t _dpRowCount = 0;
   bool _autoTemp = true;
   uint32_t _lastActivity = 0;
   uint32_t _autoFlushMs = 1500;
@@ -163,6 +191,11 @@ private:
   bool connectMac(const char* mac);
   bool afterConnect();
   bool setupGatt();
+  bool setupGattMX();
+  bool setupGattDP();
+  void emitRow(const uint8_t* row);        // eine Pixelzeile (LSB = links) an den Drucker
+  void dpFlushRows();
+  void dpFeed(uint16_t rows);
   void flushLine();
   void beginJob();
   void sendFrame(uint8_t cmd, const uint8_t* data, uint16_t len);
