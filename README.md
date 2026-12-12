@@ -104,11 +104,13 @@ Erklärt werden alle Beispiele in der [Anleitung](docs/readme.md#9-beispiele).
   `flush()`; `end()` beendet und trennt.
 - Ohne Verbindung werden Ausgaben verworfen – `isConnected()` prüfen.
 - Druck zu blass: `printer.settings().energy` erhöhen (Standard 30000, bis ~40000).
+- Große schwarze Flächen (inverse Zeilen, dicke Linien) kommen grau und streifig –
+  eine Grenze des Druckkopfs, kein Einstellungsfehler. Schwarze Flächen schmal halten.
 - `temperature()` ist meist -1: Der MX10 meldet seine Temperatur nur gelegentlich.
 
 ## Versionen
 
-Aktuell **1.3.0** – alle Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
+Aktuell **1.3.1** – alle Änderungen stehen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Lizenz
 

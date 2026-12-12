@@ -166,6 +166,7 @@ private:
   bool dpUseZlib() const;
   uint8_t* _dpRows = nullptr;
   uint8_t _dpRowCount = 0;
+  uint16_t _denseRows = 0;                 // Debug: Zeilen im Auftrag, die grau kommen
   bool _autoTemp = true;
   uint32_t _lastActivity = 0;
   uint32_t _autoFlushMs = 1500;

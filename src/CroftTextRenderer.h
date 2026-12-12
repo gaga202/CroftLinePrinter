@@ -16,6 +16,16 @@
 #endif
 #define CROFT_ROW_BYTES (CROFT_PRINT_WIDTH / 8)
 
+// Grenze der Mini-Drucker (gemessen am MX10): Pixelzeilen mit mehr als etwa
+// 300 schwarzen Punkten kommen grau, weil die Heizleistung nicht für alle
+// Punkte reicht. Bis 288 Punkte (36 mm, 75 %) drucken sie tiefschwarz.
+#ifndef CROFT_SAFE_BLACK_DOTS
+#define CROFT_SAFE_BLACK_DOTS 288        // so breit dürfen schwarze Flächen sicher sein
+#endif
+#ifndef CROFT_DENSE_ROW_DOTS
+#define CROFT_DENSE_ROW_DOTS 300         // ab hier wird eine Zeile grau
+#endif
+
 #ifndef CROFT_MAX_LINE
 #define CROFT_MAX_LINE 512               // max. Zeichen (Codepoints) pro logischer Zeile
 #endif

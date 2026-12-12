@@ -1,5 +1,26 @@
 # Änderungen
 
+## 1.3.1 – 2026-12-12
+
+### Geändert
+- `rule()` zeichnet höchstens 288 Punkte (36 mm) breit, mittig. Breitere
+  Linien hat der Drucker nur grau gedruckt.
+- Beispiel BarChart: 100 % entsprechen 288 Punkten statt der vollen Breite.
+
+### Neu
+- Konstanten `CROFT_SAFE_BLACK_DOTS` (288) und `CROFT_DENSE_ROW_DOTS` (300).
+- Mit `setDebug()` meldet die Bibliothek am Auftragsende, wie viele
+  Pixelzeilen mehr als 300 schwarze Punkte hatten (diese kommen grau).
+
+### Doku
+- Grenze der Mini-Drucker gemessen (MX10): bis 288 schwarze Punkte pro Zeile
+  tiefschwarz, ab etwa 330 grau, volle 384 deutlich grau; ein Raster wird noch
+  heller. Hinweise bei `setInverse()`, `rule()`, `printRow()`, `energy`.
+
+### Getestet
+- MX10 mit ESP32-C3 (Core 3.3.12): Balken mit 288 Punkten schwarz, 384 Punkte grau,
+  `rule()` mittig; die Debug-Meldung zu grauen Zeilen erscheint.
+
 ## 1.3.0 – 2026-12-12
 
 ### Neu

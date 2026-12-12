@@ -1,6 +1,6 @@
 # CroftLinePrinter – Anleitung
 
-Version 1.3.0 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
+Version 1.3.1 · © 2026 Dennis Gluth · [www.gluth.mobi](https://www.gluth.mobi)
 
 CroftLinePrinter macht aus einem Bluetooth-Thermo-Minidrucker (MX10,
 Cat-Printer, DP-Drucker wie DP_L1S) einen **Zeilendrucker für den ESP32**. Text
@@ -66,7 +66,7 @@ nicht unterstützt.
 ## 2. Installation
 
 **Arduino IDE:** *Sketch › Bibliothek einbinden › .ZIP-Bibliothek
-hinzufügen…* und `CroftLinePrinter-1.3.0.zip` auswählen. Alternativ den
+hinzufügen…* und `CroftLinePrinter-1.3.1.zip` auswählen. Alternativ den
 Ordner `CroftLinePrinter` nach `Dokumente\Arduino\libraries\` kopieren und die
 IDE neu starten.
 
@@ -717,6 +717,16 @@ Alle Funktionen mit Syntax, Parametern, Rückgabewerten und Beispielen stehen in
   den Grund). Nimmt der Drucker mitten im Bild 30 s lang nichts mehr an, sendet
   die Bibliothek bis zum Neuverbinden nichts mehr – den Drucker dann aus- und
   einschalten.
+- **Große schwarze Flächen** (inverser Text, `rule()` mit großer Dicke,
+  Balken) kommen bei den Mini-Druckern grau und streifig. Der Druckkopf hat zu
+  wenig Heizleistung, um viele Punkte einer Zeile gleichzeitig voll zu
+  schwärzen; höhere `energy`-Werte oder langsamere Geschwindigkeit ändern daran
+  nichts. Gemessen am MX10: bis etwa 288 schwarze Punkte pro Zeile (36 mm) tief-
+  schwarz, ab etwa 330 grau, volle 384 deutlich grau. Ein Raster (Schachbrett)
+  wird noch heller. Schwarze Flächen höchstens 36 mm breit halten
+  (`CROFT_SAFE_BLACK_DOTS`), Text lieber schwarz auf weiß drucken. `rule()`
+  hält sich ab 1.3.1 selbst daran; mit `setDebug()` meldet die Bibliothek am
+  Auftragsende, wie viele Zeilen zu dunkel waren.
 
 ## 13. Anhang: Protokoll des Druckers
 

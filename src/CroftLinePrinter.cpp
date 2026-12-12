@@ -652,6 +652,11 @@ void CroftLinePrinter::flushPackets() {
 
 // Eine Pixelzeile (48 Byte, Bit 0 = linkes Pixel) an den Drucker
 void CroftLinePrinter::emitRow(const uint8_t* row) {
+  if (_dbg) {                                              // zu dunkle Zeilen zählen (nur mit Debug)
+    int dots = 0;
+    for (uint8_t i = 0; i < CROFT_ROW_BYTES; i++) dots += __builtin_popcount(row[i]);
+    if (dots > CROFT_DENSE_ROW_DOTS && _denseRows < 0xFFFF) _denseRows++;
+  }
   if (_family != CroftPrinterFamily::DP) {
     sendFrame(CMD_ROW, row, CROFT_ROW_BYTES);
     return;
@@ -798,6 +803,11 @@ void CroftLinePrinter::beginJob() {
 
 void CroftLinePrinter::endJob(uint16_t feedRows) {
   flushLine();
+  if (_denseRows) {
+    log("%u Pixelzeilen mit mehr als %d schwarzen Punkten – kommen grau (Grenze des Druckers, "
+        "schwarze Flächen höchstens %d Punkte breit)", _denseRows, CROFT_DENSE_ROW_DOTS, CROFT_SAFE_BLACK_DOTS);
+    _denseRows = 0;
+  }
   if (!_inJob || !isConnected()) { _inJob = false; return; }
   if (_family == CroftPrinterFamily::DP) {
     dpFeed(feedRows);
@@ -920,6 +930,7 @@ void CroftLinePrinter::rule(uint8_t thickness) {
   memset(row, 0, sizeof row);
   emitRow(row);                                            // etwas Abstand oben
   int w = _r.charsPerLine() * _r.cellWidth();
+  if (w > CROFT_SAFE_BLACK_DOTS) w = CROFT_SAFE_BLACK_DOTS;  // breiter druckt der Drucker nur grau
   int x0 = (CROFT_PRINT_WIDTH - w) / 2;
   for (int x = x0; x < x0 + w; x++) row[x >> 3] |= (uint8_t)(1u << (x & 7));
   for (uint8_t i = 0; i < thickness; i++) emitRow(row);

@@ -1,6 +1,6 @@
 # CroftLinePrinter – API-Referenz
 
-Version 1.3.0 · Einführung und Konzepte: [readme.md](readme.md)
+Version 1.3.1 · Einführung und Konzepte: [readme.md](readme.md)
 
 ```arduino
 #include <CroftLinePrinter.h>
@@ -405,6 +405,10 @@ Nichts
 Druckt weiß auf schwarz. Der schwarze Balken reicht über die Breite des
 Textes – für etwas Rand Leerzeichen davor und dahinter setzen.
 
+Inverse Zeilen nur kurz halten: Ist der Balken breiter als etwa 36 mm
+(`CROFT_SAFE_BLACK_DOTS`, drei Viertel der Breite), druckt der Drucker ihn grau
+(siehe [Grenzen](readme.md#12-grenzen-und-bekannte-eigenheiten)).
+
 #### Syntax
 
 ```
@@ -593,7 +597,9 @@ printer.separator('=');
 ### `printer.rule()`
 
 Zeichnet eine durchgezogene Pixellinie über die Textbreite, mit je einer
-leeren Pixelzeile darüber und darunter.
+leeren Pixelzeile darüber und darunter. Die Linie ist höchstens
+`CROFT_SAFE_BLACK_DOTS` (288) Punkte breit und mittig – breitere Linien druckt
+der Drucker nur grau.
 
 #### Syntax
 
@@ -662,6 +668,12 @@ Nichts
 Druckt eine Pixelzeile für eigene Grafik. Bit 0 des ersten Bytes ist das
 Pixel ganz links (LSB zuerst), ein gesetztes Bit ist schwarz. Bilder im
 XBM-Format haben dieselbe Bitfolge.
+
+Höchstens etwa 300 schwarze Punkte pro Zeile (`CROFT_DENSE_ROW_DOTS`), besser
+288 (`CROFT_SAFE_BLACK_DOTS`): Zeilen mit mehr Schwarz kommen grau. Ein Raster
+(Schachbrett) statt einer vollen Fläche hilft nicht, es wird noch heller.
+Mit `setDebug()` meldet die Bibliothek am Auftragsende, wie viele Zeilen
+über der Grenze lagen.
 
 #### Syntax
 
@@ -896,7 +908,9 @@ if (printer.state() == CroftPrinterState::NoPaper) Serial.println("Papier fehlt!
 ### `printer.setDebug()`
 
 Schreibt Meldungen der Bibliothek (Präfix `[Drucker]`) und jede Meldung des
-Druckers als Hex auf einen Stream.
+Druckers als Hex auf einen Stream. Am Ende eines Auftrags steht dort auch,
+wie viele Pixelzeilen mehr als `CROFT_DENSE_ROW_DOTS` schwarze Punkte hatten
+und deshalb grau kommen.
 
 #### Syntax
 
@@ -994,7 +1008,7 @@ Druckparameter, die zu Beginn jedes Auftrags an den Drucker gehen. Zugriff
 | Feld | Typ | Standard | Bedeutung |
 |---|---|---|---|
 | `quality` | `uint8_t` | 5 | Druckqualität 1…5 |
-| `energy` | `uint16_t` | 30000 | Heizenergie (höher = dunkler, bis etwa 40000); 0 = nicht senden |
+| `energy` | `uint16_t` | 30000 | Heizenergie (höher = dunkler, bis etwa 40000); 0 = nicht senden. Macht große schwarze Flächen nicht dunkler |
 | `density` | `uint8_t` | 200 | Dichte; 0 = nicht senden |
 | `speed` | `uint8_t` | 10 | Geschwindigkeit |
 | `endFeed` | `uint16_t` | 48 | Vorschub am Auftragsende in Pixelzeilen (48 = 6 mm) |
@@ -1147,5 +1161,7 @@ Glyphen-Index 0…105 (`uint8_t`); unbekannte Zeichen liefern den Index von `'?'
 |---|---|---|
 | `CROFT_PRINT_WIDTH` | 384 | Druckbreite in Pixeln (48 mm) |
 | `CROFT_ROW_BYTES` | 48 | Bytes pro Pixelzeile |
+| `CROFT_SAFE_BLACK_DOTS` | 288 | so viele schwarze Punkte pro Zeile (36 mm) drucken noch tiefschwarz |
+| `CROFT_DENSE_ROW_DOTS` | 300 | ab hier kommt eine Zeile grau (gemessen am MX10) |
 | `CROFT_MAX_LINE` | 512 | max. Zeichen einer logischen Zeile; längere werden geteilt |
 | `CROFT_GLYPH_COUNT` | 106 | Anzahl Glyphen im Zeichensatz |
